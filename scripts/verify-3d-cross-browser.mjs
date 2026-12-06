@@ -10,6 +10,7 @@ const engine = process.env.BROWSER_ENGINE;
 const browserTypes = { firefox, webkit };
 if (!Object.hasOwn(browserTypes, engine)) throw new Error('Set BROWSER_ENGINE to firefox or webkit');
 const base = 'http://127.0.0.1:4183/ai-path/';
+const programIds = ['explore', 'build', 'space', 'furniture', 'create', 'comics', 'qa', 'game', 'ml', 'hack', 'grant', 'frontier', 'books', 'designlab', 'vibe', 'ml-python', 'ml-data', 'ml-vision', 'ml-text', 'ml-audio', 'ml-series', 'ml-tuning', 'career', 'unity'];
 const artifacts = `artifacts/qa-3d-program-${engine}`;
 const framePattern = /https:\/\/safal207\.github\.io\/(room-control-studio|quiet-hours-sanctuary)\/preview\.html/;
 const report = {
@@ -120,7 +121,8 @@ async function exposeProgramMenu(page) {
     await more.focus();
     await page.keyboard.press('Enter');
   }
-  assert(await page.locator('#programList [data-program]:visible').count() === 23, 'Show-more action exposes all 23 program choices');
+  const visiblePrograms = await page.locator('#programList [data-program]:visible').evaluateAll(cards => cards.map(card => card.dataset.program));
+  assert(visiblePrograms.length === programIds.length && new Set(visiblePrograms).size === programIds.length && programIds.every(id => visiblePrograms.includes(id)), 'Show-more action exposes all 24 distinct program choices, including Unity');
   assert(await more.getAttribute('aria-expanded') === 'true', 'Expanded program menu announces its complete state');
 }
 async function iframeContract(page, width) {
@@ -130,7 +132,8 @@ async function iframeContract(page, width) {
   await exposeProgramMenu(page);
   const card = page.locator('#programList [data-program="designlab"]');
   assert(await card.count() === 1 && await card.isVisible(), 'Expanded catalogue contains one visible Design Lab card');
-  assert(await card.locator('img').getAttribute('src') === 'assets/program-menu-v1/designlab.webp', 'Catalogue uses the Design Lab conceptual menu illustration');
+  assert(await card.locator('img').getAttribute('src') === 'assets/program-cards-20261102/designlab-640.webp', 'Catalogue uses the Design Lab conceptual menu illustration');
+  assert((await card.locator('img').getAttribute('alt')).trim().length > 0, 'Design Lab menu illustration retains descriptive alternative text');
   assert((await card.locator('.program-cover-note').innerText()).trim() === 'AI-иллюстрация', 'Conceptual menu art is visibly distinguished from the real model preview');
   await decode(card.locator('img'), 'Conceptual program-menu illustration decodes');
   for (const scene of ['room', 'temple']) {
