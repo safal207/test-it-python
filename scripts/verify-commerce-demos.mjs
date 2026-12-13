@@ -155,6 +155,38 @@ async function verifyStoreDesign(width) {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth+1),'Cart controls must fit viewport');
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({path: `${out}/store-cart-cta-${width}.png`,animations:'disabled'});
+  // Both catalog layouts share the same products, filters, favorites and cart.
+  const layoutSwitch=page.getByRole('group',{name:'Вид каталога',exact:true});
+  const gridMode=layoutSwitch.getByRole('button',{name:'Сетка',exact:true});
+  const feedMode=layoutSwitch.getByRole('button',{name:'Лента',exact:true});
+  const catalog=page.locator('.catalog .products');
+  await expect(gridMode).toHaveAttribute('aria-pressed','true');
+  await expect(catalog).not.toHaveClass(/products-feed/);
+  const numberOfProducts=await catalog.locator('.product').count();
+  await feedMode.click();
+  await expect(feedMode).toHaveAttribute('aria-pressed','true');
+  await expect(catalog).toHaveClass(/products-feed/);
+  await expect(catalog.locator('.product')).toHaveCount(numberOfProducts);
+  const feedGeometry=await catalog.evaluate(el=>{const cards=el.querySelectorAll('.product');const a=cards[0].getBoundingClientRect();const b=cards[1].getBoundingClientRect();const photo=cards[0].querySelector('.card-media').getBoundingClientRect();return {single:Math.abs(a.x-b.x)<1&&b.top>=a.bottom,ratio:photo.width/photo.height,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1}});
+  assert(feedGeometry.single && Math.abs(feedGeometry.ratio-.8)<.015 && !feedGeometry.overflow,'Feed must have one column of 4:5 media');
+  await expect(card.locator('.photo-view')).toHaveText('1');
+  await add.click();
+  await expect(card.locator('.stepper strong')).toHaveText('1 м²');
+  await card.scrollIntoViewIfNeeded();
+  await page.screenshot({path:`${out}/store-feed-${width}.png`,animations:'disabled'});
+  await page.reload();
+  await expect(feedMode).toHaveAttribute('aria-pressed','true');
+  await expect(card.locator('.stepper strong')).toHaveText('1 м²');
+  const categories=page.getByRole('group',{name:'Категории товаров',exact:true});
+  await categories.getByRole('button',{name:'Ламинат',exact:true}).click();
+  await expect(catalog.locator('.product')).toHaveCount(4);
+  await gridMode.click();
+  await expect(gridMode).toHaveAttribute('aria-pressed','true');
+  await expect(catalog).not.toHaveClass(/products-feed/);
+  await expect(catalog.locator('.product')).toHaveCount(4);
+  await expect(card.locator('.stepper strong')).toHaveText('1 м²');
+  await categories.getByRole('button',{name:'Покрытия',exact:true}).click();
+  await expect(catalog.locator('.product')).toHaveCount(numberOfProducts);
   // Screenshot regression: long cart and optional cross-sell must never hide checkout.
   await page.setViewportSize({width,height:width<701?650:800});
   await page.evaluate(()=>localStorage.setItem('commerce-cart-v1',JSON.stringify({2:25,8:23,11:25})));
