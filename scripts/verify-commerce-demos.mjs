@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { expect } from 'playwright/test';
 import { startSite, browserOptions } from './qa/site.mjs';
+import { WIDTH, DEPTH, tiles, herringbone } from '../dist/commerce-hub/room3d/floor-layout.js';
 
 const require = createRequire(import.meta.url);
 const site = await startSite();
@@ -26,6 +27,100 @@ async function inspect(page, name, width) {
   await page.screenshot({ path: `${out}/${name}-${width}.png`, fullPage: true, animations: 'disabled' });
   assert.deepEqual(row.violations, [], 'WCAG A/AA violations');
 }
+
+function verifyFloorLayout() {
+  for (const [id, size] of [[3, .6], [6, .6], [12, .6], [13, .3]]) {
+    const cols = new Set(), rows = new Set();
+    tiles(id, (x, y, side) => {
+      assert.equal(side, size);
+      cols.add(x);
+      rows.add(y);
+    });
+    assert.equal(cols.size, Math.ceil(WIDTH / size));
+    assert.equal(rows.size, Math.ceil(DEPTH / size));
+  }
+  const planks = [];
+  herringbone((x, y, w, h, upright) => {
+    assert.deepEqual([w, h], upright ? [.15, .75] : [.75, .15]);
+    planks.push({x, y, w, h});
+  });
+  // Invert the 45 degree rotation and check all the way to the cut edges.
+  for (let u = -WIDTH / 2 + .011; u < WIDTH / 2; u += .029) {
+    for (let v = -DEPTH / 2 + .017; v < DEPTH / 2; v += .029) {
+      const px = (u - v) / Math.SQRT2, py = (u + v) / Math.SQRT2;
+      let hits = 0;
+      for (const p of planks) {
+        if (px >= p.x && px < p.x + p.w && py >= p.y && py < p.y + p.h) hits++;
+      }
+      assert.equal(hits, 1, `Gap or overlap at ${u}, ${v}`);
+    }
+  }
+}
+
+async function verifyRoomSwipe(page, canvas) {
+  // Chromium touch input exercises browser scrolling, unlike synthetic DOM events.
+  const touch = await page.context().newCDPSession(page);
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  async function swipe(dx, dy) {
+    const send = (type, touchPoints) => touch.send('Input.dispatchTouchEvent', {type, touchPoints});
+    await send('touchStart', [{x, y}]);
+    for (let i = 1; i <= 5; i++) await send('touchMove', [{x: x + dx * i / 5, y: y + dy * i / 5}]);
+    await send('touchEnd', []);
+  }
+  const scroll = () => page.evaluate(() => window.scrollY);
+  const initialY = await scroll();
+  const initial = await canvas.screenshot();
+  await swipe(20, 0);
+  const small = await canvas.screenshot();
+  assert(!initial.equals(small), 'Short horizontal swipe must rotate the room');
+  await page.locator('#three-reset').click();
+  await swipe(90, 0);
+  assert(!small.equals(await canvas.screenshot()), 'Swipe distance must affect rotation');
+  assert.equal(await scroll(), initialY);
+  await swipe(0, -80);
+  await expect.poll(scroll).toBeGreaterThan(initialY + 10);
+  await touch.detach();
+}
+
+async function verifyRoom(width) {
+  const page = await browser.newPage({viewport: {width, height: 900}, hasTouch: width < 600, isMobile: width < 600});
+  const requests = [], errors = [];
+  page.on('request', request => requests.push(request.url()));
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(site.origin + '/commerce-hub/room.html');
+  assert(!requests.some(url => /\/vendor\/|\.glb/.test(url)), 'Load the 3D engine and model only on demand');
+  const panel = page.locator('#three-panel'), canvas = page.locator('#three-host canvas');
+  const stage = name => page.locator('.stage').screenshot({path: `${out}/room-${width}-${name}.png`});
+  await page.getByRole('button', {name: 'Открыть 3D'}).click();
+  await expect(panel).toHaveAttribute('data-rendered', 'true', {timeout: 20000});
+  await expect(canvas).toBeVisible();
+  await expect(canvas).toHaveCSS('touch-action', 'pan-y');
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), '3D layout overflow');
+  for (const [id, label] of [[0, 'Основание'], [2, '172 × 19,5'], [13, '30 × 30'], [3, '60 × 60'], [10, '75 × 15']]) {
+    await page.locator(`#swatches [data-id="${id}"]`).click();
+    await expect(panel).toHaveAttribute('data-finish', String(id));
+    await expect(page.locator('#three-scale')).toContainText(label);
+    if (width === 390 || width === 1440) await stage('home-' + id);
+  }
+  await stage('overview');
+  if (width === 390) await verifyRoomSwipe(page, canvas);
+  await page.locator('#three-close').click();
+  await stage('detail');
+  await page.locator('#furn-toggle').click();
+  await page.locator('#split-toggle').click();
+  await expect(panel).toHaveAttribute('data-furnished', 'false');
+  await expect(panel).toHaveAttribute('data-coverage', '50');
+  await stage('split');
+  await page.locator('#three-reset').click();
+  await page.locator('#three-toggle').click();
+  await expect(page.locator('#scene')).toBeVisible();
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(`PASS Commerce Hub 3D ${width}px: lazy load, scale, camera, coverage and furniture`);
+}
+
 try {
   await mkdir(out, { recursive: true });
   browser = await chromium.launch(browserOptions);
@@ -132,6 +227,10 @@ try {
     await context.close();
     console.log(`PASS commerce demos ${width}px: quantities, budget, receipts, CRM stages/filter/persistence, CSV injection, keyboard, WCAG, overflow and network`);
   }
+  await browser.close();
+  verifyFloorLayout();
+  browser = await chromium.launch({ ...browserOptions, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  for (const width of [320, 390, 1440]) await verifyRoom(width);
 } finally {
   await writeFile(`${out}/results.json`, JSON.stringify(results, null, 2));
   await browser?.close();
