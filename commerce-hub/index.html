@@ -144,6 +144,26 @@ body:has(.overlay){overflow:hidden}.fine{color:#6b493e}.telegram-bar{background:
 @media(min-width:701px){.catalog .search-toggle{display:none}}
 .telegram .shell{max-width:420px}.telegram .header{gap:6px}.telegram .brand strong{white-space:nowrap}.telegram .hero-interior{min-height:120px}
 @media (prefers-reduced-motion:reduce){.overlay,.overlay:before,.modal{animation:none}.catalog .product,.catalog .card-media .floor-photo{transition:none}}
+
+.share-dialog{display:grid;gap:8px}.share-preview{border:1px solid #e8cdb8;border-radius:14px;overflow:hidden;background:#fff2df}
+.share-image{height:clamp(110px,29vw,190px);position:relative}.share-image img{position:absolute;inset:0}
+.share-caption{padding:10px 12px}.share-caption strong{font-size:18px;color:#81201b}.share-caption p{margin:4px 0;color:#523328}
+.share-copy-label{font-size:13px;font-weight:750}.share-dialog textarea{display:block;width:100%;min-height:84px;resize:vertical;font:inherit;font-size:13px;color:#351e1a;background:#fffdf8;border:1px solid #dcbca5;border-radius:9px;padding:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.share-dialog textarea:focus-visible{outline:2px solid #a62720}.share-dialog .primary,.share-dialog .secondary{min-height:46px}
+.toast{z-index:25}
+@media(max-width:700px){
+ .hero{grid-template-columns: minmax(0,1.35fr) minmax(0,1fr);align-items:stretch;padding:9px;gap:8px}
+ .hero .hero-copy{padding:1px 0 0 2px}.hero-interior{order:0;min-height:0;height:100%;border-radius:11px}
+ .hero-interior img{object-position:center center}.hero-interior figcaption{font-size:7px;bottom:5px;left:auto;right:4px}
+ .hero h1{font-size:clamp(25px,6.65vw,37px);line-height:1.04}.hero p{font-size:12px;margin:0 0 6px}
+ .hero-actions .hero-btn{font-size:12px;min-height:44px;padding:5px 4px;line-height:1.14}.hero-note{font-size:9px}
+ .catalog .product .card-media,.catalog .product:not(.product-interior) .card-media{aspect-ratio:4/3}
+ .catalog .card-heading{order:0}.catalog .card-buy{order:1;padding-top:1px;margin-top:0;gap:5px}
+ .catalog .card-meta{order:2}.catalog .card-specs{order:3}.catalog .card-social{order:4;margin-top:auto}
+ .catalog .product .product-title{font-size:clamp(16px,4.35vw,23px);line-height:1.14;min-height:44px}
+ .catalog .product .price{font-size:clamp(21px,5.4vw,27px);color:#641e15}
+ .catalog .card-media .sample-caption{color:#3e2118}
+}
 </style></head><body><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
@@ -392,6 +412,10 @@ const interiors={2:'floor-oak',3:'floor-graphite',5:'floor-honey',6:'floor-trave
 const picturedRooms={8:'Спальня',9:'Кабинет',10:'Гостиная',11:'Прихожая',12:'Ванная',13:'Кухня'};
 const visualProducts=products.filter(p=>interiors[p.id]);
 const productById=id=>products.find(p=>p.id===id);
+const storeURL='https://safal207.github.io/test-it-python/commerce-hub/';
+const shareURLWithProduct=p=>storeURL+'share/'+p.id+'.html';
+const shareCTA=p=>interiors[p.id]?'Посмотри, как покрытие выглядит в комнате, и рассчитай стоимость для своей площади.':'Посмотри карточку материала и рассчитай, сколько понадобится.';
+const inCat=(p,cat)=>cat==='Все'||(cat==='Покрытия'&&p.unit==='м²')||p.cat===cat;
 const featured=[2,10,8,6,9,3,5,11,12,13,1,4,7];
 const jumpTo=id=>document.getElementById(id)?.scrollIntoView({block:'start'});
 const productCount=n=>n+' '+(n%100>=11&&n%100<=14?'товаров':n%10===1?'товар':n%10>=2&&n%10<=4?'товара':'товаров');
@@ -403,16 +427,28 @@ const saveLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value)
 const metricKey='commerce-views-v2',likesKey='commerce-favs-v2';
 const btn=(label,fn,cls='primary',props={})=>h('button',Object.assign({className:cls,onClick:fn,type:'button'},props),label);
 class App extends React.Component{
- constructor(props){super(props);this.returnFocus=null;this.state={cart:read(),cat:'Все',search:'',sort:'default',mode:new URLSearchParams(location.search).has('telegram')?'telegram':'web',drawer:false,detail:null,area:'20',reserve:'10',notice:'',checkout:false,ordered:false,favs:products.filter(p=>Array.isArray(getLocal(likesKey,[]))&&getLocal(likesKey,[]).includes(p.id)).map(p=>p.id),views:getLocal(metricKey,{}),onlyFav:false,notify:[],delivery:'pickup',share:null,compA:2,compB:10,photoZoom:false,searchOpen:false};}
+ constructor(props){super(props);this.returnFocus=null;this.state={cart:read(),cat:'Покрытия',search:'',sort:'default',mode:new URLSearchParams(location.search).has('telegram')?'telegram':'web',drawer:false,detail:null,area:'20',reserve:'10',notice:'',checkout:false,ordered:false,favs:products.filter(p=>Array.isArray(getLocal(likesKey,[]))&&getLocal(likesKey,[]).includes(p.id)).map(p=>p.id),views:getLocal(metricKey,{}),onlyFav:false,notify:[],delivery:'pickup',share:null,compA:2,compB:10,photoZoom:false,searchOpen:false};}
  componentDidMount(){const id=Number(new URLSearchParams(location.search).get('product'));const p=products.find(x=>x.id===id);if(p)this.openProduct(p);}
  openProduct(p){this.setState(s=>({detail:p,photoZoom:false,area:'20',reserve:'10',views:{...s.views,[p.id]:this.viewCount(p.id,s)+1}}),()=>saveLocal(metricKey,this.state.views));}
  viewCount(id,s=this.state){const v=s.views[id];return Number.isSafeInteger(v)&&v>=0?v:0;}
  toggleLike(p){this.setState(s=>({favs:s.favs.includes(p.id)?s.favs.filter(id=>id!==p.id):[...s.favs,p.id]}),()=>saveLocal(likesKey,this.state.favs));}
- async shareProduct(p){const link=new URL(location.href);link.searchParams.set('product',String(p.id));link.hash='';const url=link.href;
-  if(navigator.share){try{await navigator.share({title:p.name,text:'Commerce Hub · '+p.name,url});return}catch(e){if(e.name==='AbortError')return;}}
-  if(navigator.clipboard){try{await navigator.clipboard.writeText(url);this.setState({notice:'Ссылка на товар скопирована.'});return}catch(e){}}
-  this.setState({share:{url,name:p.name}});
+ shareProduct(p){
+  const hasPhoto=Boolean(interiors[p.id]),url=shareURLWithProduct(p),text=p.name+'\n'+shareCTA(p);
+  this.setState({share:{url,name:p.name,product:p,text,hasPhoto,message:text+'\n'+url}});
  }
+ async sendShare(kind){
+  const data=this.state.share;if(!data)return;
+  if(kind==='native'&&typeof navigator.share==='function'){
+   try{await navigator.share({title:data.name,text:data.text,url:data.url});this.setState({share:null});return}
+   catch(e){if(e.name==='AbortError')return;}
+  }
+  if(navigator.clipboard){
+   try{await navigator.clipboard.writeText(data.message);this.setState({notice:'Сообщение со ссылкой скопировано.'});return}catch(e){}
+  }
+  const input=document.getElementById('share-message');if(input){input.focus();input.select()}
+  this.setState({notice:'Текст выделен. Выбери «Копировать».'});
+ }
+
  metrics(p){const liked=this.state.favs.includes(p.id);return h('div',{className:'engagement'},h('span',{className:'views',title:'Открытия товара в этом браузере','aria-label':'Просмотров в этом браузере: '+this.viewCount(p.id)},'◉ '+this.viewCount(p.id)),btn((liked?'♥':'♡')+' '+(liked?'1':'0'),()=>this.toggleLike(p),'engage',{'aria-label':liked?'Убрать лайк: '+p.name:'Лайк: '+p.name,'aria-pressed':liked}),btn('Поделиться',()=>this.shareProduct(p),'engage share',{'aria-label':'Поделиться: '+p.name}));}
  deliveryChoice(){const s=this.state;return h('section',{className:'delivery'},h('h3',null,'Как получить заказ'),h('div',{className:'delivery-buttons',role:'group','aria-label':'Способ получения'},btn('Самовывоз',()=>this.setState({delivery:'pickup'}),s.delivery==='pickup'?'delivery-btn active':'delivery-btn',{'aria-pressed':s.delivery==='pickup'}),btn('Доставка',()=>this.setState({delivery:'delivery'}),s.delivery==='delivery'?'delivery-btn active':'delivery-btn',{'aria-pressed':s.delivery==='delivery'})),h('p',{className:'fine'},s.delivery==='pickup'?'Без доплаты за доставку. Адрес точки подтверждает магазин.':'Стоимость и срок доставки уточнит магазин. В сумму товаров доставка не включена.'));}
  orderBump(){const q=products.filter(p=>p.cat==='Ламинат').reduce((n,p)=>n+this.qty(p.id),0),needed=Math.ceil(q/10),p=products.find(x=>x.id===7);if(!q||this.qty(p.id)>=needed)return null;const add=needed-this.qty(p.id);return h('aside',{className:'order-bump'},h('strong',null,'К ламинату: подложка'),h('p',null,add+' рул. · '+money(add*p.price)+' по расчёту площади ламината'),btn('Добавить подложку',()=>this.updateCart(p.id,add),'secondary'));}
@@ -485,17 +521,17 @@ class App extends React.Component{
      }})),content));
  }
 
- render(){const s=this.state;let list=products.filter(p=>(s.cat==='Все'||p.cat===s.cat)&&(!s.onlyFav||s.favs.includes(p.id))&&(p.name+' '+p.cat+' '+p.desc).toLowerCase().includes(s.search.toLowerCase().trim()));if(s.sort==='default')list.sort((a,b)=>featured.indexOf(a.id)-featured.indexOf(b.id));if(s.sort==='asc')list.sort((a,b)=>a.price-b.price);if(s.sort==='desc')list.sort((a,b)=>b.price-a.price);const p=s.detail;const amount=p?Math.ceil(Number(s.area)*(100+Number(s.reserve))/100/p.coverage-1e-10):0;const valid=Number(s.area)>0&&Number(s.area)<=900&&s.reserve.trim()!==''&&Number(s.reserve)>=0&&Number(s.reserve)<=50&&amount>=1&&amount<=999;
+ render(){const s=this.state;let list=products.filter(p=>inCat(p,s.cat)&&(!s.onlyFav||s.favs.includes(p.id))&&(p.name+' '+p.cat+' '+p.desc).toLowerCase().includes(s.search.toLowerCase().trim()));if(s.sort==='default')list.sort((a,b)=>featured.indexOf(a.id)-featured.indexOf(b.id));if(s.sort==='asc')list.sort((a,b)=>a.price-b.price);if(s.sort==='desc')list.sort((a,b)=>b.price-a.price);const p=s.detail;const amount=p?Math.ceil(Number(s.area)*(100+Number(s.reserve))/100/p.coverage-1e-10):0;const valid=Number(s.area)>0&&Number(s.area)<=900&&s.reserve.trim()!==''&&Number(s.reserve)>=0&&Number(s.reserve)<=50&&amount>=1&&amount<=999;
  return h('div',{className:'stage '+s.mode},h('div',{className:'shell'},h('header',{className:'header'},h('div',{className:'brand'},h('span',{className:'brand-mark'},'C'),h('div',null,h('strong',null,'commerce / hub'),h('small',null,'ДЕМО-МАГАЗИН'))),btn('Корзина'+(this.count()?' · '+money(this.total()):''),()=>this.setState({detail:null,drawer:true,checkout:false,ordered:false}),'cart-button')),
  s.mode==='telegram'&&h('div',{className:'telegram-bar'},'Telegram Mini App · демо-режим'),
  h('main',null,h('section',{className:'hero'},h('div',{className:'hero-copy'},
  h('h1',null,'Найдите свой пол'),
  h('p',null,'Посмотрите в комнате. Рассчитайте по метражу.'),
- h('div',{className:'hero-actions'},btn('Смотреть покрытия',()=>jumpTo('catalog'),'hero-btn')),
+ h('div',{className:'hero-actions'},btn('Смотреть покрытия',()=>this.setState({cat:'Покрытия',onlyFav:false,search:''},()=>jumpTo('catalog')),'hero-btn')),
  h('small',{className:'hero-note'},'Демо · цены для примера')),
  h('figure',{className:'hero-interior'},h('img',{src:'media/flooring-hero.webp',alt:'Покупательница дома сравнивает два образца напольного покрытия',width:1040,height:585,fetchPriority:'high'}),
  h('figcaption',null,'ИЛЛЮСТРАЦИЯ'))),
- h('section',{id:'catalog',className:'catalog'},h('div',{className:'catalog-head'},h('div',null,h('div',{className:'eyebrow'},'02 / КАТАЛОГ'),h('h2',null,'Выберите материал')),h('div',{className:'catalog-aside'},h('span',{className:'count'},productCount(list.length)),btn('Сравнить',()=>this.showComparison(),'text-button catalog-compare',{'aria-label':'Перейти к сравнению покрытий'}))),h('div',{className:'toolbar'},h('div',{className:'chips',role:'group','aria-label':'Категории товаров'},...['Все','Ламинат','SPC-винил','Плитка','Обои','Аксессуары'].map(cat=>btn(cat,()=>this.setState({cat}),s.cat===cat?'chip selected':'chip',{key:cat,'aria-pressed':s.cat===cat})),btn('♡ Избранное',()=>this.setState(x=>({onlyFav:!x.onlyFav})),s.onlyFav?'chip selected':'chip',{'aria-pressed':s.onlyFav})),btn(s.searchOpen?'Скрыть поиск':'Поиск и сортировка',()=>this.setState(x=>({searchOpen:!x.searchOpen})),'text-button search-toggle',{'aria-expanded':s.searchOpen,'aria-controls':'shop-search'}),h('div',{id:'shop-search',className:'search-sort'+(s.searchOpen||s.search?' search-is-open':'')},h('input',{placeholder:'Поиск материала',value:s.search,onChange:e=>this.setState({search:e.target.value}),'aria-label':'Поиск материала'}),h('select',{value:s.sort,onChange:e=>this.setState({sort:e.target.value}),'aria-label':'Сортировка'},h('option',{value:'default'},'По умолчанию'),h('option',{value:'asc'},'Сначала дешевле'),h('option',{value:'desc'},'Сначала дороже')))),list.length?h('div',{className:'products'},...list.map(p=>this.card(p))):h('div',{className:'empty'},'Ничего не найдено. Измените фильтры.')),this.compareSection(),
+ h('section',{id:'catalog',className:'catalog'},h('div',{className:'catalog-head'},h('div',null,h('div',{className:'eyebrow'},'02 / КАТАЛОГ'),h('h2',null,'Выберите материал')),h('div',{className:'catalog-aside'},h('span',{className:'count'},productCount(list.length)),btn('Сравнить',()=>this.showComparison(),'text-button catalog-compare',{'aria-label':'Перейти к сравнению покрытий'}))),h('div',{className:'toolbar'},h('div',{className:'chips',role:'group','aria-label':'Категории товаров'},...['Покрытия','Ламинат','SPC-винил','Плитка','Обои','Аксессуары','Все'].map(cat=>btn(cat,()=>this.setState({cat}),s.cat===cat?'chip selected':'chip',{key:cat,'aria-pressed':s.cat===cat})),btn('♡ Избранное',()=>this.setState(x=>({onlyFav:!x.onlyFav})),s.onlyFav?'chip selected':'chip',{'aria-pressed':s.onlyFav})),btn(s.searchOpen?'Скрыть поиск':'Поиск и сортировка',()=>this.setState(x=>({searchOpen:!x.searchOpen})),'text-button search-toggle',{'aria-expanded':s.searchOpen,'aria-controls':'shop-search'}),h('div',{id:'shop-search',className:'search-sort'+(s.searchOpen||s.search?' search-is-open':'')},h('input',{placeholder:'Поиск материала',value:s.search,onChange:e=>this.setState({search:e.target.value}),'aria-label':'Поиск материала'}),h('select',{value:s.sort,onChange:e=>this.setState({sort:e.target.value}),'aria-label':'Сортировка'},h('option',{value:'default'},'По умолчанию'),h('option',{value:'asc'},'Сначала дешевле'),h('option',{value:'desc'},'Сначала дороже')))),list.length?h('div',{className:'products'},...list.map(p=>this.card(p))):h('div',{className:'empty'},'Ничего не найдено. Измените фильтры.')),this.compareSection(),
  h('footer',null,'COMMERCE HUB / ДЕМО',h('span',null,'Цены и наличие условные. Платежи и отправка заказов отключены.'),
  h('nav',{className:'mode-switch','aria-label':'Режим просмотра'},btn('Web',()=>this.setMode('web'),s.mode==='web'?'mode active':'mode',{'aria-pressed':s.mode==='web'}),btn('Telegram',()=>this.setMode('telegram'),s.mode==='telegram'?'mode active':'mode',{'aria-pressed':s.mode==='telegram'})))),
  s.notice&&h('div',{className:'toast',role:'status'},s.notice,btn('×',()=>this.setState({notice:''}),'close',{'aria-label':'Закрыть уведомление'}))),
@@ -505,7 +541,12 @@ class App extends React.Component{
   h('span',{className:'fine'},'Увеличение фрагмента иллюстрации; не фото образца.')),
   h('p',null,p.desc+' · '+money(p.price)+' / '+p.unit),h('h3',null,'Калькулятор материала'),h('div',{className:'calc-fields'},h('label',null,'Площадь, м²',h('input',{type:'number',min:0.1,max:900,step:0.1,value:s.area,onChange:e=>this.setState({area:e.target.value})})),h('label',null,'Запас, %',h('input',{type:'number',min:0,max:50,value:s.reserve,onChange:e=>this.setState({reserve:e.target.value})}))),h('div',{className:'calc-result','aria-live':'polite'},valid?amount+' '+p.unit+' · '+money(amount*p.price):'Введите допустимую площадь и запас'),h('p',{className:'fine'},'Оценка по площади, без учёта раскроя, раппорта и упаковок.'),btn(p.unavailable?'Под заказ':'В корзину · '+(valid?money(amount*p.price):'расчёт'),()=>{this.updateCart(p.id,amount);this.setState({detail:null,drawer:true,checkout:false,ordered:false})},'primary detail-add',{disabled:!valid||p.unavailable,'aria-label':p.unavailable?'Под заказ':'Добавить расчёт в корзину'}),this.metrics(p)),()=>this.setState({detail:null})),
  !s.share&&s.drawer&&this.modal(s.ordered?'Демо-заказ принят':s.checkout?'Оформление заказа':'Корзина',s.ordered?h('div',null,h('p',null,'Демонстрационный заказ успешно оформлен. Данные не отправлялись, деньги не списаны.'),btn('Вернуться в каталог',()=>this.setState({drawer:false,ordered:false}),'primary')):s.checkout?h('form',{onSubmit:e=>{e.preventDefault();this.setState({cart:{},ordered:true,checkout:false},()=>{try{localStorage.removeItem('commerce-cart-v1')}catch(e){}})}},h('p',{className:'fine'},'Только демонстрация. Не вводите реальные персональные данные.'),h('label',null,'Имя (тестовое)',h('input',{required:true,placeholder:'Тестовый покупатель',maxLength:100})),this.deliveryChoice(),h('div',{className:'calc-result'},'Товары: '+money(this.total())),h('button',{className:'primary',type:'submit'},'Подтвердить демо-заказ'),btn('Назад',()=>this.setState({checkout:false}),'text-button')):h('div',null,...products.filter(p=>this.qty(p.id)).map(p=>h('div',{className:'cart-row',key:p.id},h('div',{className:'cart-info'},h('span',{className:'cart-swatch '+p.look,'aria-hidden':true}),h('div',null,h('strong',null,p.name),h('p',null,money(p.price*this.qty(p.id))))),this.stepper(p))),this.count()?h('div',null,this.orderBump(),this.deliveryChoice(),h('div',{className:'calc-result'},'Товары: '+money(this.total())),btn('К оформлению',()=>this.setState({checkout:true}),'primary'),h('p',{className:'fine checkout-note'},'Демо-заказ без оплаты и отправки данных.')):h('p',{className:'empty'},'В корзине пока нет товаров.')),()=>this.setState({drawer:false,checkout:false})),
- s.share&&this.modal('Поделиться товаром',h('label',null,s.share.name,h('input',{readOnly:true,value:s.share.url,onFocus:e=>e.target.select(),'aria-label':'Ссылка на товар'})),()=>this.setState({share:null})));
+ s.share&&this.modal('Поделиться товаром',h('div',{className:'share-dialog'},
+ h('article',{className:'share-preview'},s.share.hasPhoto&&h('div',{className:'share-image'},floorPhoto(s.share.product,true)),h('div',{className:'share-caption'},h('strong',null,s.share.name),h('p',null,shareCTA(s.share.product)))),
+ h('label',{className:'share-copy-label',htmlFor:'share-message'},'Сообщение со ссылкой'),
+ h('textarea',{id:'share-message',readOnly:true,value:s.share.message,onFocus:e=>e.target.select(),rows:4}),
+ typeof navigator.share==='function'&&btn('Отправить…',()=>this.sendShare('native'),'primary'),
+ btn('Копировать текст и ссылку',()=>this.sendShare('copy'),typeof navigator.share==='function'?'secondary':'primary')),()=>this.setState({share:null})));
  }
 }
 ReactDOM.render(h(App),document.getElementById('root'));
