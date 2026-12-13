@@ -96,12 +96,15 @@ async function verifyStoreDesign(width) {
     await expect.poll(() => page.locator(selector).evaluate(img => img.naturalWidth)).toBe(imageWidth);
   }
   await expect(page.getByRole('link', {name:'Примерить пол',exact:true})).toHaveAttribute('href','room.html?product=10');
-  await expect(page.getByRole('link',{name:'Примерить графитовую плитку'})).toHaveAttribute('href','room.html?product=3');
-  await expect(page.getByRole('button',{name:'Смотреть покрытия',exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Камень графит — примерить графитовую плитку'})).toHaveAttribute('href','room.html?product=3');
+  await expect(page.getByRole('button',{name:'Смотреть каталог',exact:true})).toBeVisible();
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'Storefront horizontal overflow');
   assert(!requests.some(url => url.includes('/vendor/') || url.includes('.glb')), 'Storefront must not load 3D');
+  const layout = await page.evaluate(() => {const a=document.querySelector('.wow-scene').getBoundingClientRect();const b=document.querySelector('.wow-actions').getBoundingClientRect();return {sceneBottom:a.bottom,actionsTop:b.top,sceneLeft:a.left,actionsRight:b.right};});
+  if(width<701) assert(layout.sceneBottom <= layout.actionsTop+1,'Mobile CTA must follow the photo');
+  else assert(layout.actionsRight <= layout.sceneLeft+1,'Desktop CTA must sit left of photo');
   await page.screenshot({path: `${out}/store-wow-${width}.png`,animations:'disabled'});
-  await page.getByRole('button',{name:'Смотреть покрытия',exact:true}).click();
+  await page.getByRole('button',{name:'Смотреть каталог',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Выберите материал'})).toBeVisible();
   assert.deepEqual(errors, []);
   assert.deepEqual(failures, []);

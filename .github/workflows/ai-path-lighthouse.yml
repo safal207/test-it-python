@@ -42,6 +42,10 @@ jobs:
           else
             npm run test:lighthouse
           fi
+      - name: Print Commerce Hub audit details
+        if: always()
+        run: |
+          node -e 'const fs=require("fs"); for (const dir of ["artifacts/lighthouse","artifacts/lighthouse-mobile",".lighthouseci"]) { if(!fs.existsSync(dir)) continue; for(const file of fs.readdirSync(dir).filter(x=>x.endsWith(".json"))) { let r; try {r=JSON.parse(fs.readFileSync(dir+"/"+file,"utf8"))}catch{continue} if(!r.finalDisplayedUrl?.includes("/commerce-hub/")&&!r.finalUrl?.includes("/commerce-hub/"))continue; console.log(JSON.stringify({url:r.finalDisplayedUrl||r.finalUrl,performance:r.categories?.performance?.score,lcp:r.audits?.["largest-contentful-paint"]?.numericValue,cls:r.audits?.["cumulative-layout-shift"]?.numericValue,console:r.audits?.["errors-in-console"]?.details?.items,labels:r.audits?.["label-content-name-mismatch"]?.details?.items},null,2))} }'
       - name: Archive Lighthouse reports for review
         if: always()
         uses: actions/upload-artifact@v4
