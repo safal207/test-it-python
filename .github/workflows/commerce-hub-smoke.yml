@@ -50,7 +50,9 @@ jobs:
           echo "::error::Public release HTML does not match expected commit"
           exit 1
       - name: Playwright public smoke
-        run: npx playwright test smoke.spec.cjs --workers=1 --reporter=line,html --trace=retain-on-failure
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ github.workspace }}/qa/commerce-hub/playwright-report
+        run: npx playwright test smoke.spec.cjs --workers=1 --reporter=line,html --trace=retain-on-failure --output="${GITHUB_WORKSPACE}/qa/commerce-hub/test-results"
       - name: Save QA report
         if: always()
         uses: actions/upload-artifact@v4
