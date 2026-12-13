@@ -306,6 +306,34 @@ body:has(.overlay){overflow:hidden}.fine{color:#6b493e}.telegram-bar{background:
 .catalog .products-feed .card-social{margin-top:0}
 @media(max-width:700px){.catalog-layout-bar{gap:5px;margin:5px 0 8px}.catalog-layout-switch{width:100%}.catalog-layout-switch .layout-option{flex:1}.layout-hint{font-size:11px}.catalog .products.products-feed{gap:12px}.catalog .products-feed .product-body{padding:12px}}
 @media(prefers-reduced-motion:reduce){.catalog-layout-switch .layout-option{transition:none}}
+
+/* Product detail: immersive portrait image, Reels-style social rail and persistent purchase. */
+.modal.detail-modal{display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(100%,560px);max-height:min(94dvh,calc(100dvh - 16px))}
+.detail-modal .modal-head{position:static;flex:0 0 auto;margin:0;padding:14px 18px 10px}
+.detail-modal .modal-head h2{font-size:clamp(20px,5vw,25px);line-height:1.2;margin:0}
+.detail-modal .cart-content{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 14px}
+.detail-visual{position:relative;min-width:0}
+.detail-modal .detail-sample.sample{position:relative;display:block;width:100%;height:auto;min-height:0;aspect-ratio:4/5;overflow:hidden;border-radius:14px;margin:0 0 10px}
+.detail-modal .detail-sample .floor-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;transition:transform .24s ease}
+.detail-modal .detail-is-zoomed .floor-photo{transform:scale(1.9);transform-origin:50% 87%}
+.detail-modal .detail-sample .sample-caption{max-width:calc(100% - 80px);font-size:10px;overflow-wrap:anywhere}
+.detail-modal .detail-social{position:absolute;right:9px;bottom:15px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.detail-social .photo-action,.detail-social .photo-view{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:48px;min-height:48px;padding:7px 5px;border:1px solid #fff9;border-radius:15px;background:#231b17eb;color:white;font:700 12px/1.1 system-ui,sans-serif;box-shadow:0 2px 6px #21170d50;pointer-events:auto}
+.detail-social .photo-action{cursor:pointer;touch-action:manipulation}
+.detail-social .photo-action[aria-pressed=true]{color:#ffb6ad;background:#5e211b}
+.detail-social .photo-action:focus-visible{outline:2px solid white;outline-offset:3px}
+.detail-social .photo-view{pointer-events:none;order:3;font-variant-numeric:tabular-nums}
+.detail-modal .detail-photo-control{display:grid;gap:6px;margin:0 0 10px}
+.detail-view-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.detail-modal .detail-view-btn{min-height:44px;font-size:14px}
+.detail-modal .detail-view-btn.active{background:#81201b;color:#fff;border-color:#81201b}
+.detail-modal .detail-room-entry{margin:0;min-height:44px;font-size:14px}
+.detail-modal .detail-footer{flex:0 0 auto;display:grid;gap:6px;padding:9px 18px max(10px,env(safe-area-inset-bottom));border-top:1px solid #e6d5c5;background:#fffaf1;box-shadow:0 -4px 16px #542e1710}
+.detail-modal .detail-total{font-size:clamp(16px,4.4vw,23px);line-height:1.2;margin:0;padding:8px 10px}
+.detail-modal .detail-add{position:static;width:100%;min-height:50px;border-radius:12px;background:linear-gradient(112deg,#9f2517,#bf351f,#a52416);color:#fff;font-size:17px;font-weight:800;box-shadow:none}
+.detail-modal .detail-add:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.modal.detail-modal{width:100%;max-height:min(94dvh,calc(100dvh - 8px));border-radius:24px 24px 0 0}.detail-modal .modal-head{min-height:0;padding:10px 14px 8px}.detail-modal .cart-content{padding:0 14px 12px}.detail-modal .detail-footer{padding:7px 14px max(8px,env(safe-area-inset-bottom))}.detail-modal .detail-add{min-height:48px}.detail-social .photo-action,.detail-social .photo-view{min-width:46px;min-height:46px}}
+@media(prefers-reduced-motion:reduce){.detail-modal .detail-sample .floor-photo{transition:none}}
 </style></head><body><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
@@ -629,12 +657,12 @@ class App extends React.Component{
   const el=document.getElementById('compare');
   if(el)el.scrollIntoView({block:'start'});
  }
- photoActions(p){const liked=this.state.favs.includes(p.id),count=this.viewCount(p.id);
+ photoActions(p,detail=false){const liked=this.state.favs.includes(p.id),count=this.viewCount(p.id);
   const icon=(shape,size=20)=>h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:false},shape);
   const path=(d,fill='none')=>h('path',{d,fill});
-  return h('div',{className:'photo-actions',role:'group','aria-label':'Действия с фото'},
+  return h('div',{className:'photo-actions'+(detail?' detail-social':''),role:'group','aria-label':'Действия с фото'},
     h('span',{className:'photo-view',role:'img',title:'Просмотров карточки в этом браузере: '+count,'aria-label':'Просмотров в этом браузере: '+count},icon([path('M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z'),h('circle',{key:'pupil',cx:12,cy:12,r:2.5})].map((x,i)=>React.cloneElement(x,{key:i})),18),h('span',{className:'photo-view-count'},count>=1000?new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:1}).format(count):count)),
-    btn(icon(path('M12 20s-2.1-1.6-5.3-4.4C2 11.6 3.2 7.4 6 6c2.4-1.2 4.7.2 6 2 1.3-1.8 3.6-3.2 6-2 2.8 1.4 4 5.6-.7 9.6C14.1 18.4 12 20 12 20Z',liked?'currentColor':'none')),()=>this.toggleLike(p),'photo-action',{'aria-label':liked?'Убрать лайк: '+p.name:'Лайк: '+p.name,'aria-pressed':liked,title:liked?'Убрать лайк':'Нравится'}),
+    btn(h(React.Fragment,null,icon(path('M12 20s-2.1-1.6-5.3-4.4C2 11.6 3.2 7.4 6 6c2.4-1.2 4.7.2 6 2 1.3-1.8 3.6-3.2 6-2 2.8 1.4 4 5.6-.7 9.6C14.1 18.4 12 20 12 20Z',liked?'currentColor':'none'),detail?25:20),detail&&h('span',{className:'detail-like-count','aria-hidden':true},liked?'1':'0')),()=>this.toggleLike(p),'photo-action',{'aria-label':liked?'Убрать лайк: '+p.name:'Лайк: '+p.name,'aria-pressed':liked,title:liked?'Убрать лайк':'Нравится'}),
     btn(icon(path('M22 2 9.5 14.5M22 2l-7.5 20-5-7.5L2 9.5 22 2Z')),()=>this.shareProduct(p),'photo-action',{'aria-label':'Поделиться: '+p.name,title:'Поделиться'}));}
  card(p){
   const s=this.state,q=this.qty(p.id),photo=Boolean(interiors[p.id]),byArea=p.unit==='м²';
@@ -667,7 +695,7 @@ class App extends React.Component{
     else document.querySelector('.cart-button')?.focus({preventScroll:true});
    })};
    return h('div',{key:title,className:'overlay',onClick:dismiss},
-    h('section',{className:'modal'+(this.state.drawer&&!this.state.share?' cart-modal':''),role:'dialog','aria-modal':true,'aria-label':title,onClick:e=>e.stopPropagation(),
+    h('section',{className:'modal'+(this.state.drawer&&!this.state.share?' cart-modal':this.state.detail&&!this.state.share?' detail-modal':''),role:'dialog','aria-modal':true,'aria-label':title,onClick:e=>e.stopPropagation(),
      onKeyDown:e=>{if(e.key==='Escape'){e.preventDefault();dismiss();return}if(e.key!=='Tab')return;
      const controls=[...e.currentTarget.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]')].filter(n=>n.getClientRects().length);
      const first=controls[0],last=controls[controls.length-1];
@@ -692,12 +720,10 @@ class App extends React.Component{
  h('footer',null,'COMMERCE HUB / ДЕМО',h('span',null,'Цены и наличие условные. Платежи и отправка заказов отключены.'),
  h('nav',{className:'mode-switch','aria-label':'Режим просмотра'},btn('Web',()=>this.setMode('web'),s.mode==='web'?'mode active':'mode',{'aria-pressed':s.mode==='web'}),btn('Telegram',()=>this.setMode('telegram'),s.mode==='telegram'?'mode active':'mode',{'aria-pressed':s.mode==='telegram'})))),
  s.notice&&h('div',{className:'toast',role:'status'},s.notice,btn('×',()=>this.setState({notice:''}),'close',{'aria-label':'Закрыть уведомление'}))),
- !s.share&&!s.drawer&&p&&this.modal(p.name,h('div',null,h('div',{className:'detail-sample sample '+p.look+(s.photoZoom?' detail-is-zoomed':'')},floorPhoto(p,true),h('span',{className:'tag'},p.tag),interiors[p.id]&&h('span',{className:'sample-caption'},'В ИНТЕРЬЕРЕ · ИЛЛЮСТРАЦИЯ')),
-  interiors[p.id]&&h('a',{className:'room-entry detail-room-entry',href:'room.html?product='+p.id},'Посмотреть в виртуальной комнате'),interiors[p.id]&&h('div',{className:'detail-photo-control'},
-  btn(s.photoZoom?'Вернуть вид комнаты':'Приблизить рисунок',()=>this.setState(x=>({photoZoom:!x.photoZoom})),'secondary',{'aria-pressed':s.photoZoom}),
-  h('span',{className:'fine'},'Увеличение фрагмента иллюстрации; не фото образца.')),
-  h('p',null,p.desc+' · '+money(p.price)+' / '+p.unit),h('h3',null,'Калькулятор материала'),h('div',{className:'calc-fields'},h('label',null,'Площадь, м²',h('input',{type:'number',min:0.1,max:900,step:0.1,value:s.area,onChange:e=>this.setState({area:e.target.value})})),h('label',null,'Запас, %',h('input',{type:'number',min:0,max:50,value:s.reserve,onChange:e=>this.setState({reserve:e.target.value})}))),h('div',{className:'calc-result','aria-live':'polite'},valid?amount+' '+p.unit+' · '+money(amount*p.price):'Введите допустимую площадь и запас'),h('p',{className:'fine'},'Оценка по площади, без учёта раскроя, раппорта и упаковок.'),
- p.unit==='м²'&&h('details',{className:'party-note'},h('summary',null,'Что уточнить перед покупкой'),h('p',{className:'fine'},partyHint)),btn(p.unavailable?'Под заказ':'В корзину · '+(valid?money(amount*p.price):'расчёт'),()=>{this.updateCart(p.id,amount);this.setState({detail:null,drawer:true,checkout:false,ordered:false})},'primary detail-add',{disabled:!valid||p.unavailable,'aria-label':p.unavailable?'Под заказ':'Добавить расчёт в корзину'}),this.metrics(p)),()=>this.setState({detail:null})),
+ !s.share&&!s.drawer&&p&&this.modal(p.name,h('div',null,h('div',{className:'detail-visual'},h('div',{className:'detail-sample sample '+p.look+(s.photoZoom?' detail-is-zoomed':'')},floorPhoto(p,true),h('span',{className:'tag'},p.tag),interiors[p.id]&&h('span',{className:'sample-caption'},s.photoZoom?'ФАКТУРА · ФРАГМЕНТ':'В ИНТЕРЬЕРЕ · ИЛЛЮСТРАЦИЯ')),this.photoActions(p,true)),
+  interiors[p.id]&&h('div',{className:'detail-photo-control'},h('div',{className:'detail-view-switch',role:'group','aria-label':'Вид фотографии'},btn('Интерьер',()=>this.setState({photoZoom:false}),'secondary detail-view-btn'+(!s.photoZoom?' active':''),{'aria-pressed':!s.photoZoom}),btn('Фактура',()=>this.setState({photoZoom:true}),'secondary detail-view-btn'+(s.photoZoom?' active':''),{'aria-pressed':s.photoZoom})),h('span',{className:'fine'},'Два вида одной иллюстрации, не отдельные фотографии образца.'),h('a',{className:'room-entry detail-room-entry',href:'room.html?product='+p.id},'Посмотреть в виртуальной комнате')),
+  h('p',null,p.desc+' · '+money(p.price)+' / '+p.unit),h('h3',null,'Калькулятор материала'),h('div',{className:'calc-fields'},h('label',null,'Площадь, м²',h('input',{type:'number',min:0.1,max:900,step:0.1,value:s.area,onChange:e=>this.setState({area:e.target.value})})),h('label',null,'Запас, %',h('input',{type:'number',min:0,max:50,value:s.reserve,onChange:e=>this.setState({reserve:e.target.value})}))),h('p',{className:'fine'},'Оценка по площади, без учёта раскроя, раппорта и упаковок.'),
+ p.unit==='м²'&&h('details',{className:'party-note'},h('summary',null,'Что уточнить перед покупкой'),h('p',{className:'fine'},partyHint))),()=>this.setState({detail:null}),h('div',{className:'detail-footer'},h('div',{className:'calc-result detail-total','aria-live':'polite'},valid?amount+' '+p.unit+' · '+money(amount*p.price):'Введите допустимую площадь и запас'),btn(p.unavailable?'Под заказ':'В корзину · '+(valid?money(amount*p.price):'расчёт'),()=>{if(!valid||p.unavailable)return;this.updateCart(p.id,amount);this.setState({detail:null,drawer:true,checkout:false,ordered:false})},'primary detail-add',{disabled:!valid||p.unavailable}))),
  !s.share&&s.drawer&&this.modal(s.ordered?'Демо-заказ принят':s.checkout?'Оформление заказа':'Корзина',
  s.ordered?h('div',null,h('p',null,'Демонстрационный заказ успешно оформлен. Данные не отправлялись, деньги не списаны.'),btn('Вернуться в каталог',()=>this.setState({drawer:false,ordered:false}),'primary')):
  s.checkout?h('form',{id:'commerce-checkout',onSubmit:e=>{e.preventDefault();if(!this.count())return;this.setState({cart:{},ordered:true,checkout:false},()=>{try{localStorage.removeItem('commerce-cart-v1')}catch(e){}})}},h('p',{className:'fine'},'Только демонстрация. Не вводите реальные персональные данные.'),h('label',null,'Имя (тестовое)',h('input',{required:true,placeholder:'Тестовый покупатель',maxLength:100})),this.deliveryChoice()):
