@@ -171,7 +171,7 @@ body:has(.overlay){overflow:hidden}.fine{color:#6b493e}.telegram-bar{background:
 .party-note{font-size:13px;margin:3px 0 10px;color:#693f2f}.party-note summary{width:fit-content;cursor:pointer;padding:7px 2px;min-height:34px}.party-note p{margin:2px 0 4px}
 .share-caption small{display:block;color:#6b493e;margin-top:5px}
 @media(max-width:420px){.hero .hero-copy p{font-size:12px}.pair-chip{font-size:12px;padding:4px 8px}}
-.room-entry{display:inline-flex;min-height:44px;align-items:center;color:#81201b;font-weight:780;font-size:13px;text-underline-offset:3px}.hero .room-entry{min-height:34px}.detail-room-entry{display:flex;width:fit-content;margin-bottom:3px}@media(max-width:700px){.hero .room-entry{font-size:11px;line-height:1.17}}</style></head><body><div id="root"></div><script>/*
+.room-entry{display:inline-flex;min-height:44px;align-items:center;color:#81201b;font-weight:780;font-size:13px;text-underline-offset:3px}.hero .room-entry{min-height:34px}.detail-room-entry{display:flex;width:fit-content;margin-bottom:3px}@media(max-width:700px){.hero .room-entry{font-size:11px;line-height:1.17}}.catalog .card-picture{position:relative;min-width:0}.catalog .photo-actions{position:absolute;z-index:3;inset:5px 5px auto;display:flex;align-items:flex-start;gap:4px;pointer-events:none}.catalog .photo-view{display:flex;align-items:center;gap:4px;min-height:28px;padding:0 6px;margin-right:auto;border-radius:20px;background:#28211d;color:#fff4e3;font:700 11px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:auto}.catalog .photo-action{pointer-events:auto;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #fff4e3;border-radius:50%;background:#fffaf0;color:#42241c;padding:0;box-shadow:0 2px 6px #21170d50;touch-action:manipulation}.catalog .photo-action[aria-pressed=true]{background:#ffe0dc;color:#aa2018}.catalog .photo-action:focus-visible{outline:2px solid #191414;outline-offset:1px;box-shadow:0 0 0 4px #fff4e3}.catalog .card-social:empty{display:none}@media(hover:hover) and (pointer:fine){.catalog .photo-action:hover{background:#ffead2}}</style></head><body><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
 
@@ -488,6 +488,13 @@ class App extends React.Component{
   const el=document.getElementById('compare');
   if(el)el.scrollIntoView({block:'start'});
  }
+ photoActions(p){const liked=this.state.favs.includes(p.id),count=this.viewCount(p.id);
+  const icon=(shape,size=20)=>h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:false},shape);
+  const path=(d,fill='none')=>h('path',{d,fill});
+  return h('div',{className:'photo-actions',role:'group','aria-label':'Действия с фото'},
+    h('span',{className:'photo-view',role:'img',title:'Открытия товара в этом браузере','aria-label':'Просмотров в этом браузере: '+count},icon([path('M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z'),h('circle',{key:'pupil',cx:12,cy:12,r:2.5})].map((x,i)=>React.cloneElement(x,{key:i})),14),count),
+    btn(icon(path('M12 20s-2.1-1.6-5.3-4.4C2 11.6 3.2 7.4 6 6c2.4-1.2 4.7.2 6 2 1.3-1.8 3.6-3.2 6-2 2.8 1.4 4 5.6-.7 9.6C14.1 18.4 12 20 12 20Z',liked?'currentColor':'none')),()=>this.toggleLike(p),'photo-action',{'aria-label':liked?'Убрать лайк: '+p.name:'Лайк: '+p.name,'aria-pressed':liked,title:liked?'Убрать лайк':'Нравится'}),
+    btn(icon(path('M12 15V3m-4 4 4-4 4 4M8 11H5v10h14V11h-3')),()=>this.shareProduct(p),'photo-action',{'aria-label':'Поделиться: '+p.name,title:'Поделиться'}));}
  card(p){
   const s=this.state,q=this.qty(p.id),photo=Boolean(interiors[p.id]),byArea=p.unit==='м²';
   const open=()=>this.openProduct(p);
@@ -496,9 +503,9 @@ class App extends React.Component{
   const calculator=btn('Рассчитать количество',open,'primary card-calc',{'aria-label':'Рассчитать количество: '+p.name});
   const direct=btn(byArea?'Добавить 1 м²':'В корзину',quickAdd,byArea?'text-button card-direct':'primary',{'aria-label':'В корзину: '+p.name+(byArea?' (1 м²)':'')});
   return h('article',{className:'product'+(photo?' product-interior':''),key:p.id},
-    h('button',{className:'sample card-media '+p.look,type:'button',tabIndex:-1,onClick:open,'aria-label':'Открыть товар: '+p.name},
+    h('div',{className:'card-picture'},h('button',{className:'sample card-media '+p.look,type:'button',tabIndex:-1,onClick:open,'aria-label':'Открыть товар: '+p.name},
       floorPhoto(p),h('span',{className:'sample-caption'},photo?(picturedRooms[p.id]?picturedRooms[p.id]+' · иллюстрация':'Иллюстрация интерьера'):'Образец материала'),
-      h('span',{className:'card-open','aria-hidden':true},'›')),
+      h('span',{className:'card-open','aria-hidden':true},'›')),this.photoActions(p)),
     h('div',{className:'product-body'},
       h('div',{className:'card-meta'},h('small',{className:'category'},p.cat),h('span',{className:'card-stock'+(p.unavailable?' card-stock-order':'')},p.tag)),
       h('h3',{className:'card-heading'},btn(p.name,open,'product-title')),
@@ -508,7 +515,7 @@ class App extends React.Component{
         h('div',{className:'card-actions'},
           p.unavailable?btn(s.notify.includes(p.id)?'Запрос сохранён':'Уведомить',notify,'secondary',{disabled:s.notify.includes(p.id)}):q?this.stepper(p):byArea?calculator:direct,
           q||!byArea||p.unavailable?btn('Рассчитать количество',open,'text-button card-direct'):direct)),
-      h('div',{className:'card-social'},this.metrics(p),photo&&btn('Сравнить',()=>this.showComparison(p.id),'engage compare-link',{'aria-label':'Сравнить: '+p.name}))));
+      h('div',{className:'card-social'},photo&&btn('Сравнить',()=>this.showComparison(p.id),'engage compare-link',{'aria-label':'Сравнить: '+p.name}))));
  }
  stepper(p){return h('div',{className:'stepper'},btn('−',()=>this.updateCart(p.id,-1),'step',{'aria-label':'Уменьшить '+p.name}),h('strong',null,this.qty(p.id)+' '+p.unit),btn('+',()=>this.updateCart(p.id,1),'step',{'aria-label':'Увеличить '+p.name}))}
  modal(title,content,close){
