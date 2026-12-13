@@ -84,6 +84,31 @@ async function verifyRoomSwipe(page, canvas) {
   await touch.detach();
 }
 
+async function verifyStoreDesign(width) {
+  const page = await browser.newPage({viewport: {width, height: 900}, hasTouch: width < 600, isMobile: width < 600});
+  const requests = [], errors = [], failures = [];
+  page.on('request', r => requests.push(r.url()));
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if (r.status() >= 400) failures.push(r.url()); });
+  await page.goto(site.origin + '/commerce-hub/');
+  await expect(page.getByRole('heading', {name: 'Дуб или плитка?'})).toBeVisible();
+  for (const [selector, imageWidth] of [['.wow-wordmark',344],['.wow-scene img',780]]) {
+    await expect.poll(() => page.locator(selector).evaluate(img => img.naturalWidth)).toBe(imageWidth);
+  }
+  await expect(page.getByRole('link', {name:'Примерить пол',exact:true})).toHaveAttribute('href','room.html?product=10');
+  await expect(page.getByRole('link',{name:'Примерить графитовую плитку'})).toHaveAttribute('href','room.html?product=3');
+  await expect(page.getByRole('button',{name:'Смотреть покрытия',exact:true})).toBeVisible();
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'Storefront horizontal overflow');
+  assert(!requests.some(url => url.includes('/vendor/') || url.includes('.glb')), 'Storefront must not load 3D');
+  await page.screenshot({path: `${out}/store-wow-${width}.png`,animations:'disabled'});
+  await page.getByRole('button',{name:'Смотреть покрытия',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Выберите материал'})).toBeVisible();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(failures, []);
+  await page.close();
+  console.log(`PASS Commerce Hub storefront WOW ${width}px`);
+}
+
 async function verifyRoom(width) {
   const page = await browser.newPage({viewport: {width, height: 900}, hasTouch: width < 600, isMobile: width < 600});
   const requests = [], errors = [];
@@ -230,7 +255,7 @@ try {
   await browser.close();
   verifyFloorLayout();
   browser = await chromium.launch({ ...browserOptions, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  for (const width of [320, 390, 1440]) await verifyRoom(width);
+  for (const width of [320, 390, 1440]) { await verifyStoreDesign(width); await verifyRoom(width); }
 } finally {
   await writeFile(`${out}/results.json`, JSON.stringify(results, null, 2));
   await browser?.close();

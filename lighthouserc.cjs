@@ -3,6 +3,8 @@ module.exports = {
     collect: {
       staticDistDir: "./dist",
       url: [
+        "http://localhost/commerce-hub/",
+        "http://localhost/commerce-hub/room.html",
         "http://localhost/ai-path/",
         "http://localhost/ai-path/?program=ml&level=zero&pace=balanced#lessonDemo",
         "http://localhost/ai-path/?program=build&level=zero&pace=balanced#programPreview",
