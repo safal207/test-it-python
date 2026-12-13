@@ -171,7 +171,7 @@ body:has(.overlay){overflow:hidden}.fine{color:#6b493e}.telegram-bar{background:
 .party-note{font-size:13px;margin:3px 0 10px;color:#693f2f}.party-note summary{width:fit-content;cursor:pointer;padding:7px 2px;min-height:34px}.party-note p{margin:2px 0 4px}
 .share-caption small{display:block;color:#6b493e;margin-top:5px}
 @media(max-width:420px){.hero .hero-copy p{font-size:12px}.pair-chip{font-size:12px;padding:4px 8px}}
-</style></head><body><div id="root"></div><script>/*
+.room-entry{display:inline-flex;min-height:44px;align-items:center;color:#81201b;font-weight:780;font-size:13px;text-underline-offset:3px}.hero .room-entry{min-height:34px}.detail-room-entry{display:flex;width:fit-content;margin-bottom:3px}@media(max-width:700px){.hero .room-entry{font-size:11px;line-height:1.17}}</style></head><body><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
 
@@ -537,7 +537,7 @@ class App extends React.Component{
  h('main',null,h('section',{className:'hero'},h('div',{className:'hero-copy'},
  h('h1',null,'Найдите свой пол'),
  h('p',null,'Представьте пол у себя дома. Сравните оттенки и рассчитайте стоимость.'),
- h('div',{className:'hero-actions'},btn('Смотреть покрытия',()=>this.setState({cat:'Покрытия',onlyFav:false,search:''},()=>jumpTo('catalog')),'hero-btn')),
+ h('div',{className:'hero-actions'},btn('Смотреть покрытия',()=>this.setState({cat:'Покрытия',onlyFav:false,search:''},()=>jumpTo('catalog')),'hero-btn')),h('a',{className:'room-entry',href:'room.html'},'Примерить в комнате'),
  h('small',{className:'hero-note'},'Демо · цены для примера')),
  h('figure',{className:'hero-interior'},h('img',{src:'media/flooring-hero.webp',alt:'Покупательница дома сравнивает два образца напольного покрытия',width:1040,height:585,fetchPriority:'high'}),
  h('figcaption',null,'ИЛЛЮСТРАЦИЯ'))),
@@ -546,7 +546,7 @@ class App extends React.Component{
  h('nav',{className:'mode-switch','aria-label':'Режим просмотра'},btn('Web',()=>this.setMode('web'),s.mode==='web'?'mode active':'mode',{'aria-pressed':s.mode==='web'}),btn('Telegram',()=>this.setMode('telegram'),s.mode==='telegram'?'mode active':'mode',{'aria-pressed':s.mode==='telegram'})))),
  s.notice&&h('div',{className:'toast',role:'status'},s.notice,btn('×',()=>this.setState({notice:''}),'close',{'aria-label':'Закрыть уведомление'}))),
  !s.share&&!s.drawer&&p&&this.modal(p.name,h('div',null,h('div',{className:'detail-sample sample '+p.look+(s.photoZoom?' detail-is-zoomed':'')},floorPhoto(p,true),h('span',{className:'tag'},p.tag),interiors[p.id]&&h('span',{className:'sample-caption'},'В ИНТЕРЬЕРЕ · ИЛЛЮСТРАЦИЯ')),
-  interiors[p.id]&&h('div',{className:'detail-photo-control'},
+  interiors[p.id]&&h('a',{className:'room-entry detail-room-entry',href:'room.html?product='+p.id},'Посмотреть в виртуальной комнате'),interiors[p.id]&&h('div',{className:'detail-photo-control'},
   btn(s.photoZoom?'Вернуть вид комнаты':'Приблизить рисунок',()=>this.setState(x=>({photoZoom:!x.photoZoom})),'secondary',{'aria-pressed':s.photoZoom}),
   h('span',{className:'fine'},'Увеличение фрагмента иллюстрации; не фото образца.')),
   h('p',null,p.desc+' · '+money(p.price)+' / '+p.unit),h('h3',null,'Калькулятор материала'),h('div',{className:'calc-fields'},h('label',null,'Площадь, м²',h('input',{type:'number',min:0.1,max:900,step:0.1,value:s.area,onChange:e=>this.setState({area:e.target.value})})),h('label',null,'Запас, %',h('input',{type:'number',min:0,max:50,value:s.reserve,onChange:e=>this.setState({reserve:e.target.value})}))),h('div',{className:'calc-result','aria-live':'polite'},valid?amount+' '+p.unit+' · '+money(amount*p.price):'Введите допустимую площадь и запас'),h('p',{className:'fine'},'Оценка по площади, без учёта раскроя, раппорта и упаковок.'),

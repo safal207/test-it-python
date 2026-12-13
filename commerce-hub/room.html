@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Виртуальная комната | Commerce Hub</title>
+<style>
+:root{color-scheme:only light;--bg:#fff8ee;--ink:#351e1a;--sub:#69483b;--red:#bd2a20;--deep:#81201b;--line:#e8cdb8}*{box-sizing:border-box}body{margin:0;background:#f4e3d1;color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif}main{max-width:1120px;margin:auto;background:var(--bg);padding:16px clamp(12px,3vw,34px) 32px;min-height:100vh}header{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}a{color:var(--deep)}header a{min-height:44px;display:inline-flex;align-items:center;font-weight:720}header span{font-size:12px;color:var(--sub)}h1,h2,p{margin:0}h1{font-size:clamp(35px,6.6vw,67px);line-height:1;letter-spacing:-.06em;margin:8px 0;color:var(--deep)}.lede{color:var(--sub);margin:0 0 15px;max-width:60ch}.studio{display:grid;grid-template-columns: minmax(0,1.67fr) minmax(260px,1fr);gap:14px;align-items:start}.stage,.controls,.section{border:1px solid var(--line);border-radius:17px;background:#fffdf9;min-width:0}.stage{overflow:hidden}.canvas{position:relative;background:#e1c4a8}.scene{display:block;width:100%;height:auto}.labels{display:flex;justify-content:space-between;gap:10px;padding:8px 10px 0;color:var(--sub);font-size:12px}.labels strong:first-child{color:#654a3c}.slider{padding:0 10px 9px}.slider input{display:block;width:100%;margin:0;height:44px;accent-color:var(--red)}.slider input:disabled{opacity:.5}.controls{padding:12px;display:grid;gap:9px}.controls h2{font-size:20px;line-height:1.15}.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.swatch,.toggle,button{font:inherit;cursor:pointer}.swatch,.toggle{min-height:48px;color:var(--deep);background:#fff8ee;border:1px solid var(--line);border-radius:10px;padding:5px;line-height:1.1}.swatch{display:flex;align-items:center;gap:5px;text-align:left;font-size:12px;font-weight:750;overflow-wrap:anywhere}.swatch i{width:24px;height:24px;flex:0 0 24px;border-radius:5px;border:1px solid #6b493e7f}.swatch[aria-pressed=true],.toggle[aria-pressed=true]{border:2px solid #a32820;background:#f9e3ce}.toggle{font-size:13px;font-weight:750;flex:1;min-width:0}.toggle-set{display:flex;gap:5px}.quote{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-radius:11px;background:#f8e6d2;padding:8px;font-size:14px;min-height:49px}.quote strong{font-size:20px;color:var(--deep)}.cta{display:grid;place-items:center;min-height:45px;padding:7px 10px;color:white;background:var(--red);font-weight:780;border-radius:11px;text-align:center;text-decoration:none}.cta[hidden]{display:none}.section{margin-top:14px;padding:clamp(12px,2.1vw,22px)}.section h2{font-size:clamp(24px,3.8vw,34px);line-height:1.12;letter-spacing:-.04em;margin-bottom:7px}.fine{color:var(--sub);font-size:13px}.layer-list{display:grid;gap:5px;margin:12px 0;padding-left:0;list-style:none}.layer{display:grid;grid-template-columns:48px 1fr;gap:9px;min-width:0;align-items:start}.layer i{display:block;height:14px;margin-top:3px;background:var(--tone);border-radius:3px;border:1px solid #70493665;box-shadow:2px 3px 0 #572d2430;transform:skewX(-11deg)}.layer strong{display:block;line-height:1.2}.layer span{font-size:13px;color:var(--sub)}.docs-grid{display:grid;gap:7px}.docs-grid p{padding:8px 10px;background:#fcf1e4;border-radius:8px}.docs-grid strong{color:var(--deep)}details summary{min-height:44px;display:flex;align-items:center;font-weight:720;color:var(--deep);cursor:pointer}details a{display:inline-block;padding:6px 6px 6px 0}.divider line{stroke:#fff9ee;stroke-width:3}.divider circle{fill:#fff9ee;stroke:#714a37;stroke-width:2}.divider path{stroke:#81201b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.scene.is-shifting #finish{animation:swap .18s ease-out both}@keyframes swap{from{opacity:.6}to{opacity:1}}:where(button,a,input):focus-visible{outline:3px solid #81201b;outline-offset:3px}
+@media(max-width:720px){.studio{grid-template-columns:1fr;gap:9px}.swatches{grid-template-columns:repeat(auto-fit,minmax(106px,1fr))}.controls{padding:9px}.stage,.controls{border-radius:13px}}
+@media(prefers-reduced-motion:reduce){.scene.is-shifting #finish{animation:none}}
+</style></head>
+<body><main>
+<header><a href="index.html#catalog">← К каталогу покрытий</a><span>Commerce Hub · Демо</span></header>
+<h1>Примерьте пол в комнате</h1><p class="lede">Меняйте покрытия, не меняя свет и ракурс. Ползунок покажет разницу с основанием, а мебель можно убрать, чтобы увидеть рисунок целиком.</p>
+<div class="studio">
+<section class="stage" aria-label="Сцена виртуальной комнаты">
+<div class="canvas"><svg id="scene" class="scene" viewBox="0 0 1080 620" role="img" aria-labelledby="picture-title"><title id="picture-title">Виртуальная гостиная</title>
+<defs><linearGradient id="wall" x2="0" y2="100%"><stop stop-color="#f6e8d2"/><stop offset="1" stop-color="#d5aa86"/></linearGradient><linearGradient id="side" x2="100%" y2="0"><stop stop-color="#ab7f62"/><stop offset="1" stop-color="#e6c6a9"/></linearGradient><linearGradient id="bare" x2="0" y2="100%"><stop stop-color="#a9a197"/><stop offset="1" stop-color="#81796e"/></linearGradient><linearGradient id="glass" x2="0" y2="100%"><stop stop-color="#c5e0dc"/><stop offset="1" stop-color="#f4e1b4"/></linearGradient><linearGradient id="light" x2="100%" y2="78%"><stop stop-color="#fff5c3" stop-opacity=".53"/><stop offset="1" stop-color="#fff6d5" stop-opacity="0"/></linearGradient><radialGradient id="shade"><stop stop-color="#2e2016" stop-opacity=".47"/><stop offset="1" stop-color="#2e2016" stop-opacity="0"/></radialGradient><clipPath id="room-floor"><polygon id="floor-bound"/></clipPath><clipPath id="comparison-mask"><rect id="finish-mask" x="0" y="0" width="1080" height="620"/></clipPath></defs>
+<g id="architecture"></g><g clip-path="url(#room-floor)"><g id="base"></g><g clip-path="url(#comparison-mask)" id="finish"></g><g id="sunlight"></g></g><g id="furniture"></g>
+<g id="divider" class="divider" display="none" aria-hidden="true"><line x1="0" x2="0" y1="395" y2="620" stroke-dasharray="6 4"/><circle cx="0" cy="516" r="15"/><path d="M-5 512l-4 4 4 4 M5 512l4 4-4 4"/></g>
+</svg></div>
+<div class="labels"><strong>Основание</strong><strong id="stage-cover">Покрытие</strong></div>
+<div class="slider"><input id="split" type="range" min="0" max="100" step="1" value="100" aria-label="Доля пола с покрытием"><p id="split-note" class="fine"></p></div>
+</section>
+<section class="controls" aria-label="Настройки комнаты"><h2>Выберите покрытие</h2><div id="swatches" class="swatches" role="group" aria-label="Покрытия комнаты"></div>
+<div class="toggle-set"><button type="button" class="toggle" id="furn-toggle" aria-pressed="true">С мебелью</button><button type="button" class="toggle" id="split-toggle" aria-pressed="false">До / после</button></div>
+<div class="quote" aria-live="polite"><span id="chosen"></span><strong id="price"></strong></div><a id="quote-link" class="cta" href="?product=2">Рассчитать этот пол</a>
+<p class="fine">Иллюстрация рисунка, не точная передача оттенка, фактуры или масштаба артикула. Цены для примера.</p></section>
+</div>
+<section class="section" aria-labelledby="layers-title"><h2 id="layers-title">Что внутри покрытия</h2><p id="construction-label" class="fine"></p><ol id="layers" class="layer-list"></ol><p id="install" class="fine"></p>
+<details><summary>Что проверить по экологии и воздуху</summary><div id="docs" class="docs-grid"></div><a id="technical-source" target="_blank" rel="noopener noreferrer">Источник по строению</a><a href="https://green-forum.ec.europa.eu/green-business/eu-ecolabel/product-groups-and-criteria/coverings_en" target="_blank" rel="noopener noreferrer">Критерии EU Ecolabel</a></details></section>
+</main>
+<script>
+'use strict';
+const designs=[
+ [2,'Дуб скандинавский','laminate','board','#c99f77',1790],[5,'Дуб медовый','laminate','board','#af7849',1990],[8,'Ясень светлый','laminate','board','#d9c7a8',1690],[9,'Орех дымчатый','laminate','board','#755142',2390],[10,'Дуб песочный, ёлочка','spc','zig','#d9aa77',2890],[11,'Микроцемент серый','spc','cement','#a19e95',2690],[3,'Камень графит','tile','tile','#555557',2190],[6,'Травертин светлый','tile','tile','#d9bf9f',2590],[12,'Терраццо слоновая кость','tile','terrazzo','#e4d6bb',2990],[13,'Терракота матовая','tile','tile','#b76848',2290]
+].map(([id,name,kind,pattern,color,price])=>({id,name,kind,pattern,color,price}));
+const raw={id:0,name:'Без покрытия',kind:'raw',pattern:'raw',color:'#a9a197'};
+const filters={
+ laminate:{label:'Ламинат',source:'https://www.egger.com/en/flooring/product-structures?lci=bmM9ZXVzMyAg',layers:[['Защитная поверхность','#dec39a','Принимает истирание при ходьбе.'],['Декоративная бумага','#b5845d','Задаёт рисунок и цвет.'],['HDF-плита','#927151','Плотная древесноволокнистая основа.'],['Балансирующая бумага','#c5a17e','Нижний слой стабилизирует планку.']],verify:'Протокол выделения формальдегида и ЛОС, если заявлены низкие выбросы. Для древесины отдельно можно проверить сертификат происхождения.',install:'Подложка, если нужна, обычно идёт отдельно. Сверяйте инструкцию конкретного артикула.'},
+ spc:{label:'Жёсткое виниловое покрытие (SPC)',source:'https://professionals.tarkett.com/en_EU/collection-C002950-tarkett-living-30-55',layers:[['Прозрачный защитный слой','#e3c9a0','Защищает декоративный рисунок от износа.'],['Декоративная плёнка','#b78660','Имитирует дерево или бетон.'],['Жёсткое SPC-ядро','#777874','Полимерная основа с минеральным наполнителем.'],['Акустическая подложка','#9e9c85','Есть не у всех моделей.']],verify:'Технический состав, протокол выбросов ЛОС и документы на подложку или клей, если они используются.',install:'Наличие встроенной подложки и допустимый способ монтажа зависят от артикула.'},
+ tile:{label:'Керамическая плитка и керамогранит',source:'https://www.tile-assn.com/store/viewproduct.aspx?id=5856153',layers:[['Лицевая поверхность','#d8b287','Фактура и цвет. У глазурованных моделей здесь может быть глазурь.'],['Обожжённое тело плитки','#af785d','Минеральная керамическая основа.']],verify:'Состав и декларацию плитки; отдельно проверьте документы на клей и затирку. Тип плитки сам по себе не доказывает экологическое превосходство.',install:'Плиточный клей, затирка и стяжка относятся к конструкции пола, а не к слоям изделия.'},
+ raw:{label:'Основание без покрытия',layers:[],verify:'Состав и влажность основания проверяются отдельно перед выбором системы укладки.',install:'На сцене показано условное минеральное основание. Это не заключение о состоянии реального пола.'}
+};
+const xBy=id=>designs.find(p=>p.id===id);
+const $=id=>document.getElementById(id);
+const amount=n=>new Intl.NumberFormat('ru-RU').format(n);
+const query=new URLSearchParams(location.search),chosenParam=Number(query.get('product'));
+let current=query.has('product')&&(chosenParam===0||xBy(chosenParam))?chosenParam:2, split=100, furnished=true;
+const v=(x,z,y=0)=>{const k=1/(1+0.18*z);return [540+x*150*k,238+(382-y*154)*k]};
+const fixed=a=>a.map(n=>n.toFixed(1)).join(',');
+const poly=(a,fill,stroke='',w=.8,op=1)=>'<polygon points="'+a.map(fixed).join(' ')+'" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+w+'"':'')+(op<1?' opacity="'+op+'"':'')+'/>';
+const plan=(coords,fill,stroke,w)=>poly(coords.map(([x,z])=>v(x,z)),fill,stroke,w);
+const rect=(x,z,w,d,fill,stroke,width)=>plan([[x,z],[x+w,z],[x+w,z+d],[x,z+d]],fill,stroke,width);
+const lv=(x,z,y,xx,zz,yy,col,w,op=1)=>{const a=v(x,z,y),b=v(xx,zz,yy);return '<path d="M'+fixed(a)+' L'+fixed(b)+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" opacity="'+op+'"/>'};
+const tone=(hex,n)=>{let r=hex.slice(1).match(/../g).map(k=>Math.max(0,Math.min(255,parseInt(k,16)+n)).toString(16).padStart(2,'0'));return '#'+r.join('')};
+const rnd=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+const floorCorners=[v(-4.3,0),v(4.3,0),v(4.3,8),v(-4.3,8)];
+$('floor-bound').setAttribute('points',floorCorners.map(fixed).join(' '));
+const wallQuad=(x1,x2,low,hi,z,color,stroke='',width=1)=>poly([v(x1,z,low),v(x2,z,low),v(x2,z,hi),v(x1,z,hi)],color,stroke,width);
+$('architecture').innerHTML=poly([v(-4.3,0),v(-4.3,8),v(-4.3,8,5.6),[0,0]],'url(#side)')+
+ poly([v(4.3,0),v(4.3,8),v(4.3,8,5.6),[1080,0]],'#bd9278')+
+ wallQuad(-4.3,4.3,0,5.6,8,'url(#wall)')+
+ poly([[0,0],[1080,0],v(4.3,8,5.6),v(-4.3,8,5.6)],'#faefda')+
+ wallQuad(-4.3,4.3,0,.13,7.99,'#957056')+
+ wallQuad(-3.55,-.43,1.48,4.29,7.9,'#876756')+
+ wallQuad(-3.46,-.52,1.61,4.18,7.89,'url(#glass)')+
+ wallQuad(-2.01,-1.94,1.61,4.18,7.88,'#9b795a')+
+ wallQuad(-3.46,-.52,3.12,3.18,7.87,'#9b795a')+
+ wallQuad(.62,2.4,2.71,4.15,7.92,'#775345')+
+ wallQuad(.7,2.32,2.8,4.07,7.91,'#fbedd9')+
+ wallQuad(.94,2.08,3.12,3.75,7.9,'#abb8a5')+
+ wallQuad(1.02,1.89,3.25,3.39,7.89,'#d7a07d');
+$('base').innerHTML=poly(floorCorners,'url(#bare)')+Array.from({length:360},(_,i)=>{const a=v(-4.3+rnd(i*3)*8.6,rnd(i*3+1)*8);const rr=.45+rnd(i*3+2)*2.1;return '<ellipse cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" rx="'+rr.toFixed(1)+'" ry="'+(.31*rr).toFixed(1)+'" fill="'+(i%3?'#d7cbbd':'#5f564e')+'" opacity=".22"/>'}).join('');
+$('sunlight').innerHTML=plan([[-3.4,8],[-.5,8],[1.84,.1],[-3.94,.1]],'url(#light)');
+function box(x,z,w,d,h,y,cs,r=0){
+ const a=v(x,z,y),b=v(x+w,z,y),c=v(x+w,z+d,y),e=v(x,z+d,y),at=v(x,z,y+h),bt=v(x+w,z,y+h),ct=v(x+w,z+d,y+h),et=v(x,z+d,y+h);
+ return poly([b,c,ct,bt],cs[2])+poly([e,a,at,et],cs[2])+poly([a,b,bt,at],cs[1])+poly([at,bt,ct,et],cs[0])+ (r?lv(x+.03,z,y+h*.89,x+w-.03,z,y+h*.89,'#fff1d2',.7,.45):'');
+}
+function shadow(x,z,rx,ry){const [a,b]=v(x,z);return '<ellipse cx="'+a+'" cy="'+b+'" rx="'+rx+'" ry="'+ry+'" fill="url(#shade)"/>';}
+const couch=['#e8c8a9','#c09a79','#967158'],pillow=['#e2a479','#ba805e','#9f6b51'],wood=['#b57e52','#8f5f42','#6f4a36'];
+const plantLeaves=Array.from({length:8},(_,i)=>{const [cx,cy]=v(3.2+(rnd(i+50)-.5)*.8,6.52+(rnd(i+15)-.5)*.25,.84+rnd(i+5)*.67);return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(9+rnd(i+40)*8)+'" ry="6" fill="'+tone('#617356',Math.floor(rnd(i+10)*37)-18)+'" transform="rotate('+(i*19-55)+' '+cx+' '+cy+')"/>'}).join('');
+$('furniture').innerHTML=shadow(-2.15,5.55,204,36)+shadow(.12,3.52,128,26)+shadow(3.09,6.4,60,15)+
+ box(-3.72,5.36,3.28,1.47,.38,.12,couch)+box(-3.72,6.53,3.28,.31,.52,.45,couch,1)+
+ box(-3.74,5.39,.31,1.38,.36,.38,couch,1)+box(-.77,5.39,.34,1.38,.35,.38,couch,1)+
+ Array.from({length:3},(_,i)=>box(-3.4+i*.88,5.48,.85,.98,.14,.45,couch,1)).join('')+
+ box(-3.24,6.39,.47,.29,.26,.56,pillow,1)+box(-1.32,6.36,.42,.3,.28,.59,['#95a18d','#71816e','#56654e'],1)+
+ box(-.92,2.98,.12,.16,.48,.0,wood)+box(.93,2.98,.12,.16,.48,.0,wood)+box(-.91,3.91,.12,.16,.48,.0,wood)+box(.92,3.91,.12,.16,.48,.0,wood)+box(-1.04,2.86,2.17,1.36,.12,.46,wood,1)+
+ box(.12,3.52,.46,.31,.063,.58,['#e2c7a9','#b99172','#836953'])+box(.16,3.56,.36,.22,.047,.643,['#a8a397','#84867a','#67685e'])+
+ box(2.42,6.05,1.25,1.05,.48,.04,wood,1)+box(2.93,6.34,.38,.36,.2,.52,pillow)+plantLeaves;
+function grain(x,z,w,d,color,seed){
+ let out='';for(let j=0;j<4;j++){const f=(j+1)/5,aa=v(x+w*(.07+rnd(seed+j)*.11),z+d*f),bb=v(x+w*.47,z+d*(f+(rnd(j+seed+8)-.5)*.13)),cc=v(x+w*.91,z+d*f);
+ out+='<path d="M'+fixed(aa)+' Q'+fixed(bb)+' '+fixed(cc)+'" fill="none" stroke="'+tone(color,j%2?34:-29)+'" stroke-width=".54" opacity=".58"/>';}
+ return out;
+}
+function makeFinish(p){
+ let out=poly(floorCorners,p.color);
+ const seam=tone(p.color,-25);
+ if(p.pattern==='board'){
+  for(let r=0;r<25;r++) for(let c=0;c<6;c++){const x=-5+(c-1)*2.12+(r%3)*.65,z=r*.34,seed=r*19+c,co=tone(p.color,Math.round((rnd(seed)-.5)*35));out+=rect(x,z,2.12,.34,co,seam,.6)+grain(x,z,2.12,.34,co,seed);}
+ }else if(p.pattern==='zig'){
+  for(let r=0;r<24;r++)for(let c=0;c<12;c++){const x=-5.15+c*.86,z=r*.39,k=c%2?.28:-.28,co=tone(p.color,Math.round((rnd(r*17+c)-.5)*29));out+=plan([[x,z],[x+.86,z+k],[x+.86,z+.39+k],[x,z+.39]],co,seam,.65);}
+ }else{
+  const w=p.pattern==='cement'?1.31:.87,d=p.pattern==='cement'?.52:.83;
+  for(let r=0;r<Math.ceil(8/d);r++)for(let c=0;c<Math.ceil(10/w);c++){
+   const x=-5+c*w+(p.pattern==='cement'&&r%2?w*.43:0),z=r*d,seed=r*17+c,co=tone(p.color,Math.round((rnd(seed)-.5)*22));
+   out+=rect(x,z,w,d,co,tone(p.color,p.pattern==='tile'?34:-17),p.pattern==='tile'?1.05:.6);
+   if(p.pattern==='terrazzo')for(let k=0;k<11;k++){const a=v(x+w*(.08+rnd(seed+k*17)*.84),z+d*(.06+rnd(seed*2+k*11)*.87));out+='<ellipse cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" rx="'+(1+rnd(k+seed)*4).toFixed(1)+'" ry="'+(.75+rnd(k+seed+16)*1.5).toFixed(1)+'" fill="'+['#b28b76','#7b695d','#f6ead3','#907b6a'][k%4]+'" opacity=".65"/>';}
+  }
+ }
+ return out;
+}
+const buttons=$('swatches');
+[raw,...designs].forEach(p=>{const b=document.createElement('button');b.type='button';b.className='swatch';b.dataset.id=p.id;b.setAttribute('aria-pressed','false');const sw=document.createElement('i');sw.style.background=p.color;sw.setAttribute('aria-hidden','true');b.append(sw,document.createTextNode(p.name));b.addEventListener('click',()=>select(p.id));buttons.append(b);});
+function updateSplit(){
+ const cut=1080*(1-(current===0?0:split)/100);
+ $('finish-mask').setAttribute('x',cut);$('finish-mask').setAttribute('width',1080-cut);
+ $('divider').setAttribute('display',current&&split>0&&split<100?'inline':'none');$('divider').setAttribute('transform','translate('+cut+' 0)');
+ $('split').disabled=current===0;$('split').value=current?split:0;
+ $('split').setAttribute('aria-valuetext',current?split+'% с покрытием':'Без покрытия');
+ $('split-note').textContent=!current||split===0?'Видно основание без покрытия.':split===100?'Покрытие показано на всём полу.':split+'% с покрытием справа. Основание слева.';
+ $('split-toggle').setAttribute('aria-pressed',String(Boolean(current&&split>0&&split<100)));$('split-toggle').disabled=current===0;
+ $('picture-title').textContent='Виртуальная гостиная: '+(current?(split?(xBy(current).name+(split<100?', справа от линии':'')):'без покрытия'):'без покрытия')+(furnished?', с мебелью':', без мебели');
+}
+function select(id){
+ current=id;const p=xBy(id)||raw,f=filters[p.kind];
+ if(id&&split===0)split=100;
+ $('scene').classList.remove('is-shifting');$('finish').innerHTML=id?makeFinish(p):'';
+ requestAnimationFrame(()=>$('scene').classList.add('is-shifting'));
+ for(const b of buttons.children)b.setAttribute('aria-pressed',String(+b.dataset.id===id));
+ $('chosen').textContent=p.name;$('price').textContent=id?amount(p.price)+' ₽ / м²':'';
+ $('quote-link').hidden=!id;$('quote-link').href='index.html?product='+id;
+ $('stage-cover').textContent=id?p.name:'Без покрытия';
+ $('construction-label').textContent=id?f.label+'. Типичный разрез сверху вниз, не паспорт демонстрационного товара.':f.label+'. Нас интересует состояние основания до укладки.';
+ $('layers').replaceChildren();for(const [name,col,desc] of f.layers){const li=document.createElement('li');li.className='layer';const sw=document.createElement('i');sw.style.setProperty('--tone',col);sw.setAttribute('aria-hidden','true');const txt=document.createElement('div'),strong=document.createElement('strong'),span=document.createElement('span');strong.textContent=name;span.textContent=desc;txt.append(strong,span);li.append(sw,txt);$('layers').append(li);}
+ $('install').textContent=f.install;
+ $('technical-source').hidden=!f.source;if(f.source)$('technical-source').href=f.source;
+ $('docs').innerHTML='<p><strong>Для выбранного типа.</strong> '+f.verify+'</p><p><strong>Эмиссия и экослед — не одно и то же.</strong> Протокол выбросов описывает воздух в помещении; EPD описывает воздействия за жизненный цикл. Наличие EPD не означает, что покрытие безопаснее другого.</p><p><strong>Для этих демо-позиций подтверждений нет.</strong> Не ставим «эко» или «менее эко» без проверяемых данных по артикулу.</p>';
+ updateSplit();
+}
+$('split').addEventListener('input',e=>{split=+e.target.value;updateSplit();});
+$('split-toggle').addEventListener('click',()=>{split=split===50?100:50;updateSplit();});
+$('furn-toggle').addEventListener('click',()=>{furnished=!furnished;$('furniture').style.display=furnished?'':'none';$('furn-toggle').setAttribute('aria-pressed',String(furnished));$('furn-toggle').textContent=furnished?'С мебелью':'Без мебели';updateSplit();});
+select(current);
+</script></body></html>
