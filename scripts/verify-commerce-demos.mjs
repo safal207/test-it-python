@@ -133,6 +133,7 @@ async function verifyStoreDesign(width) {
   const add=card.getByRole('button',{name:'В корзину 1 м²',exact:true});
   await expect(add).toBeVisible();
   await expect(add).toHaveAccessibleName('В корзину 1 м²');
+  await expect(card.locator('.card-media')).toHaveAccessibleName(/Дуб скандинавский.*Иллюстрация интерьера/i);
   await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
   const nameAudit=await page.evaluate(()=>window.axe.run(document,{runOnly:{type:'rule',values:['label-content-name-mismatch']}}));
   assert.deepEqual(nameAudit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],'Visible label must match the accessible name');
