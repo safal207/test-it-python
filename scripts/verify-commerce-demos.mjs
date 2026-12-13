@@ -103,6 +103,14 @@ async function verifyStoreDesign(width) {
   const layout = await page.evaluate(() => {const a=document.querySelector('.wow-scene').getBoundingClientRect();const b=document.querySelector('.wow-actions').getBoundingClientRect();return {sceneBottom:a.bottom,actionsTop:b.top,sceneLeft:a.left,actionsRight:b.right};});
   if(width<701) assert(layout.sceneBottom <= layout.actionsTop+1,'Mobile CTA must follow the photo');
   else assert(layout.actionsRight <= layout.sceneLeft+1,'Desktop CTA must sit left of photo');
+  const human = page.locator('.hero-human');
+  await expect(human).toBeVisible();
+  await expect(human.getByText('Выбирайте как дома')).toBeVisible();
+  await expect(human.locator('img')).toHaveAttribute('loading','lazy');
+  await human.scrollIntoViewIfNeeded();
+  await expect.poll(()=>human.locator('img').evaluate(img=>img.naturalWidth)).toBe(1040);
+  assert(await page.evaluate(()=>{const a=document.querySelector('.wow-primary').getBoundingClientRect();const b=document.querySelector('.hero-human').getBoundingClientRect();return b.top>=a.bottom && b.right<=document.documentElement.clientWidth;}),'Editorial photo must follow and not cover the main CTA');
+  await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path: `${out}/store-wow-${width}.png`,animations:'disabled'});
   await page.getByRole('button',{name:'Смотреть каталог',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Выберите материал'})).toBeVisible();
