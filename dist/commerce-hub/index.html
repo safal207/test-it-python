@@ -205,6 +205,12 @@ body:has(.overlay){overflow:hidden}.fine{color:#6b493e}.telegram-bar{background:
 .hero .hero-note{margin-top:0;font-size:11px}
 .hero .wow-labels a{color:white;background:#38271ee6;border:1px solid #ffffff50;box-shadow:none}
 @media(max-width:700px){.hero,.telegram .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "scene" "actions";grid-template-rows:auto;gap:12px;padding:12px}.hero .hero-copy{padding:0 2px}.hero h1{font-size:clamp(31px,8.5vw,54px);margin:5px 0}.hero p{font-size:clamp(16px,4.4vw,23px);margin:0 0 2px}.hero .wow-scene,.telegram .hero .wow-scene{min-height:0;height:auto;aspect-ratio:1/1;order:0}.hero .wow-primary,.hero .wow-catalog{flex:none;width:100%;min-height:44px}.hero .wow-primary{font-size:18px}.hero .wow-labels a{font-size:11px;padding:4px 9px}.hero .wow-actions{gap:4px}.brand .wow-wordmark{width:clamp(125px,39vw,185px)}}
+
+/* Visible view badge on the product photo. Local product openings, never simulated traffic. */
+.catalog .photo-view{min-height:32px;min-width:44px;padding:0 8px;gap:5px;border:1px solid #ffffff80;background:#211b17eb;color:#fff;font-size:13px;font-weight:800;justify-content:center;box-shadow:0 2px 6px #21170d50;pointer-events:none}
+.catalog .photo-view svg{flex:none}
+.catalog .photo-view-count{font-variant-numeric:tabular-nums}
+@media(max-width:420px){.catalog .photo-actions{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:44px 44px;gap:3px;align-items:start}.catalog .photo-view{grid-column:1;grid-row:1;justify-self:start;margin-right:0;max-width:100%;padding:0 5px;gap:3px;font-size:12px}.catalog .photo-action{grid-column:2}.catalog .photo-action:nth-child(2){grid-row:1}.catalog .photo-action:nth-child(3){grid-row:2}}
 </style></head><body><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
@@ -526,7 +532,7 @@ class App extends React.Component{
   const icon=(shape,size=20)=>h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:false},shape);
   const path=(d,fill='none')=>h('path',{d,fill});
   return h('div',{className:'photo-actions',role:'group','aria-label':'Действия с фото'},
-    h('span',{className:'photo-view',role:'img',title:'Открытия товара в этом браузере','aria-label':'Просмотров в этом браузере: '+count},icon([path('M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z'),h('circle',{key:'pupil',cx:12,cy:12,r:2.5})].map((x,i)=>React.cloneElement(x,{key:i})),14),count),
+    h('span',{className:'photo-view',role:'img',title:'Просмотров карточки в этом браузере: '+count,'aria-label':'Просмотров в этом браузере: '+count},icon([path('M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z'),h('circle',{key:'pupil',cx:12,cy:12,r:2.5})].map((x,i)=>React.cloneElement(x,{key:i})),18),h('span',{className:'photo-view-count'},count>=1000?new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:1}).format(count):count)),
     btn(icon(path('M12 20s-2.1-1.6-5.3-4.4C2 11.6 3.2 7.4 6 6c2.4-1.2 4.7.2 6 2 1.3-1.8 3.6-3.2 6-2 2.8 1.4 4 5.6-.7 9.6C14.1 18.4 12 20 12 20Z',liked?'currentColor':'none')),()=>this.toggleLike(p),'photo-action',{'aria-label':liked?'Убрать лайк: '+p.name:'Лайк: '+p.name,'aria-pressed':liked,title:liked?'Убрать лайк':'Нравится'}),
     btn(icon(path('M22 2 9.5 14.5M22 2l-7.5 20-5-7.5L2 9.5 22 2Z')),()=>this.shareProduct(p),'photo-action',{'aria-label':'Поделиться: '+p.name,title:'Поделиться'}));}
  card(p){
