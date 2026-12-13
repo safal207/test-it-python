@@ -494,7 +494,7 @@ class App extends React.Component{
   return h('div',{className:'photo-actions',role:'group','aria-label':'Действия с фото'},
     h('span',{className:'photo-view',role:'img',title:'Открытия товара в этом браузере','aria-label':'Просмотров в этом браузере: '+count},icon([path('M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z'),h('circle',{key:'pupil',cx:12,cy:12,r:2.5})].map((x,i)=>React.cloneElement(x,{key:i})),14),count),
     btn(icon(path('M12 20s-2.1-1.6-5.3-4.4C2 11.6 3.2 7.4 6 6c2.4-1.2 4.7.2 6 2 1.3-1.8 3.6-3.2 6-2 2.8 1.4 4 5.6-.7 9.6C14.1 18.4 12 20 12 20Z',liked?'currentColor':'none')),()=>this.toggleLike(p),'photo-action',{'aria-label':liked?'Убрать лайк: '+p.name:'Лайк: '+p.name,'aria-pressed':liked,title:liked?'Убрать лайк':'Нравится'}),
-    btn(icon(path('M12 15V3m-4 4 4-4 4 4M8 11H5v10h14V11h-3')),()=>this.shareProduct(p),'photo-action',{'aria-label':'Поделиться: '+p.name,title:'Поделиться'}));}
+    btn(icon(path('M22 2 9.5 14.5M22 2l-7.5 20-5-7.5L2 9.5 22 2Z')),()=>this.shareProduct(p),'photo-action',{'aria-label':'Поделиться: '+p.name,title:'Поделиться'}));}
  card(p){
   const s=this.state,q=this.qty(p.id),photo=Boolean(interiors[p.id]),byArea=p.unit==='м²';
   const open=()=>this.openProduct(p);
