@@ -5,6 +5,46 @@ main{padding-bottom:84px}.funnel{display:grid;grid-template-columns:repeat(3,min
 
 .hero{display:grid;grid-template-columns:1fr 1.07fr;gap:24px;padding:24px;background:#dce9df}.hero-copy{padding:10px 0 10px 14px;min-width:0}.hero h1{font-size:clamp(34px,4.6vw,60px);letter-spacing:-.058em}.hero-actions{display:flex;flex-wrap:wrap;gap:8px}.hero-actions button{min-height:48px}.hero-note{display:block;color:#40574b;margin-top:12px}.hero-interior{margin:0;position:relative;min-width:0;overflow:hidden;border-radius:16px;background:#cdb99e;min-height:308px;align-self:stretch}.hero-interior img{position:absolute;height:100%;width:100%;object-fit:cover;object-position:58% center}.hero-interior figcaption{position:absolute;bottom:10px;right:10px;padding:5px 8px;border-radius:6px;color:#21352a;background:#fffffff0;font-size:10px;font-weight:700;letter-spacing:.07em}.floor-photo{width:100%;height:100%;object-fit:cover;object-position:50% 63%;display:block}.detail-sample:has(.floor-photo){height:clamp(160px,35vw,260px)}.sample:has(.floor-photo){height:clamp(185px,24vw,260px)}.sample .tag,.sample .sample-caption{z-index:1}.telegram .hero{grid-template-columns:1fr;padding:14px;gap:12px}.telegram .hero-copy{padding:0 3px}.telegram .hero-interior{min-height:200px}.telegram .hero h1{font-size:34px}
 @media(max-width:700px){.hero{grid-template-columns:1fr;gap:12px;padding:15px}.hero-copy{padding:0 3px}.hero-interior{min-height:clamp(166px,51vw,280px)}.hero h1{font-size:clamp(33px,8.5vw,47px);margin:10px 0}.hero p{margin-bottom:12px}.hero-actions button{padding:10px 12px}.sample:has(.floor-photo){height:210px}}
+
+/* Product cards: an image, useful facts, price, one primary action. */
+.catalog .products{gap:clamp(12px,1.8vw,22px);align-items:stretch}
+.catalog .product{padding:0;min-width:0;border:1px solid #deded5;border-radius:20px;background:#fff;box-shadow:0 5px 16px #2c382410;transition:border-color .18s,box-shadow .18s}
+.catalog .product:focus-within{border-color:#6b937c}
+.catalog .product .card-media{display:block;width:100%;height:auto;min-height:0;aspect-ratio:4/3;border:0;border-radius:19px 19px 0 0;padding:0;text-align:left;background-color:#ded6c9;background-size:cover}
+.catalog .product:not(.product-interior) .card-media{aspect-ratio:4/3}
+.catalog .card-media .floor-photo{position:absolute;inset:0;width:100%;height:100%;object-position:center 70%;transition:transform .28s}
+.catalog .card-media .sample-caption{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 65px);padding:4px 8px;border-radius:6px;letter-spacing:0;font:650 11px/1.3 system-ui,sans-serif;background:#fdfbf4;color:#344235;overflow-wrap:anywhere}
+.catalog .card-open{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:34px;height:34px;background:#fdfbf4;color:#254437;border-radius:50%;font:600 19px/1 system-ui,sans-serif}
+.catalog .product-body{padding:clamp(13px,1.5vw,19px);gap:10px;min-width:0}
+.catalog .card-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}
+.catalog .card-meta .category{color:#485b4f;font-size:11px;font-weight:750;letter-spacing:.085em;text-transform:uppercase}
+.catalog .card-stock{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:100px;background:#e8f1e8;color:#255442;font-size:11px;font-weight:750}
+.catalog .card-stock::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.catalog .card-stock-order{background:#f2eade;color:#765334}
+.catalog .card-heading{margin:0;min-width:0}
+.catalog .product .product-title{font-size:clamp(19px,2.1vw,25px);font-weight:770;letter-spacing:-.03em;min-height:44px;width:100%;overflow-wrap:anywhere}
+.catalog .product .product-title:hover{color:#21694e}
+.catalog .card-specs{display:flex;flex-wrap:wrap;gap:5px 6px}
+.catalog .card-specs span{padding:3px 7px;border-radius:6px;font-size:12px;background:#f2f3ee;color:#3f5348;overflow-wrap:anywhere}
+.catalog .card-buy{margin-top:auto;padding-top:7px;min-width:0;display:grid;gap:8px}
+.catalog .product .price{margin:0;line-height:1.15;font-size:clamp(25px,2.9vw,34px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.catalog .price small{font-size:13px;font-weight:600;color:#4f6257;white-space:nowrap;letter-spacing:0}
+.catalog .card-actions{display:grid;gap:2px;min-width:0}
+.catalog .card-actions button:not(.step){min-height:48px;line-height:1.2;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.catalog .card-actions .primary,.catalog .card-actions .secondary{border-radius:11px}
+.catalog .card-actions .card-direct{min-height:44px;text-decoration:none}
+.catalog .card-actions .card-direct:hover{text-decoration:underline}
+.catalog .card-social{border-top:1px solid #e8ebe4;padding-top:3px;min-width:0}
+.catalog .card-social .engagement{margin:0;gap:3px 6px}
+.catalog .card-social .views,.catalog .card-social .engage{color:#485b4f;font-size:12px}
+.catalog .card-social .engage{min-height:44px;border:1px solid transparent;background:transparent;padding:0 7px}
+.catalog .card-social .engage[aria-pressed=true]{background:#e8f1e8;color:#215443}
+.catalog .card-social .engage:hover{background:#f1f3eb}
+@media(min-width:701px) and (max-width:1000px){.catalog .products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.telegram .catalog .products{grid-template-columns:minmax(0,1fr)}
+@media(max-width:700px){.catalog .product .card-media{aspect-ratio:4/3}.catalog .product .product-title{font-size:23px}}
+@media(hover:hover) and (pointer:fine){.catalog .product:hover{border-color:#a6b8a7;box-shadow:0 10px 24px #2c382419}.catalog .card-media:hover .floor-photo{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.catalog .product,.catalog .card-media .floor-photo{transition:none}.catalog .card-media:hover .floor-photo{transform:none}}
 </style></head><body><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
@@ -270,7 +310,28 @@ class App extends React.Component{
  total(){return products.reduce((sum,p)=>sum+this.qty(p.id)*p.price,0)}
  count(){return Object.values(this.state.cart).reduce((a,b)=>a+b,0)}
  setMode(mode){this.setState({mode});try{const url=new URL(location.href);if(mode==='telegram')url.searchParams.set('telegram','1');else url.searchParams.delete('telegram');history.replaceState(null,'',url);}catch(e){}}
- card(p){const s=this.state,q=this.qty(p.id);return h('article',{className:'product',key:p.id},h('div',{className:'sample '+p.look},floorPhoto(p),h('span',{className:'tag '+(p.unavailable?'muted-tag':'')},p.tag),h('span',{className:'sample-caption'},interiors[p.id]?'В ИНТЕРЬЕРЕ · ИЛЛЮСТРАЦИЯ':'ОБРАЗЕЦ МАТЕРИАЛА')),h('div',{className:'product-body'},h('small',{className:'category'},p.cat.toUpperCase()),btn(p.name,()=>this.openProduct(p),'product-title'),h('div',{className:'desc'},p.desc),this.metrics(p),h('div',{className:'price'},money(p.price),h('small',null,' / '+p.unit)),p.unavailable?btn(s.notify.includes(p.id)?'Запрос сохранён':'Уведомить',()=>this.setState(x=>({notify:[...new Set([...x.notify,p.id])],notice:'Демо: запрос на уведомление сохранён в этой сессии.'})),'secondary',{disabled:s.notify.includes(p.id)}):q?this.stepper(p):btn('В корзину',()=>this.updateCart(p.id,1),'primary',{'aria-label':'В корзину: '+p.name}),btn('Рассчитать количество',()=>this.openProduct(p),'text-button')));}
+ card(p){
+  const s=this.state,q=this.qty(p.id),photo=Boolean(interiors[p.id]),byArea=p.unit==='м²';
+  const open=()=>this.openProduct(p);
+  const quickAdd=()=>this.updateCart(p.id,1);
+  const notify=()=>this.setState(x=>({notify:[...new Set([...x.notify,p.id])],notice:'Демо: запрос на уведомление сохранён в этой сессии.'}));
+  const calculator=btn('Рассчитать количество',open,'primary card-calc',{'aria-label':'Рассчитать количество: '+p.name});
+  const direct=btn(byArea?'Добавить 1 м²':'В корзину',quickAdd,byArea?'text-button card-direct':'primary',{'aria-label':'В корзину: '+p.name+(byArea?' (1 м²)':'')});
+  return h('article',{className:'product'+(photo?' product-interior':''),key:p.id},
+    h('button',{className:'sample card-media '+p.look,type:'button',tabIndex:-1,onClick:open,'aria-label':'Открыть товар: '+p.name},
+      floorPhoto(p),h('span',{className:'sample-caption'},photo?'Иллюстрация интерьера':'Образец материала'),
+      h('span',{className:'card-open','aria-hidden':true},'↗')),
+    h('div',{className:'product-body'},
+      h('div',{className:'card-meta'},h('small',{className:'category'},p.cat),h('span',{className:'card-stock'+(p.unavailable?' card-stock-order':'')},p.tag)),
+      h('h3',{className:'card-heading'},btn(p.name,open,'product-title')),
+      h('div',{className:'card-specs'},...p.desc.split(' · ').map(x=>h('span',{key:x},x))),
+      h('div',{className:'card-buy'},
+        h('div',{className:'price'},money(p.price),h('small',null,' / '+p.unit)),
+        h('div',{className:'card-actions'},
+          p.unavailable?btn(s.notify.includes(p.id)?'Запрос сохранён':'Уведомить',notify,'secondary',{disabled:s.notify.includes(p.id)}):q?this.stepper(p):byArea?calculator:direct,
+          q||!byArea||p.unavailable?btn('Рассчитать количество',open,'text-button card-direct'):direct)),
+      h('div',{className:'card-social'},this.metrics(p))));
+ }
  stepper(p){return h('div',{className:'stepper'},btn('−',()=>this.updateCart(p.id,-1),'step',{'aria-label':'Уменьшить '+p.name}),h('strong',null,this.qty(p.id)+' '+p.unit),btn('+',()=>this.updateCart(p.id,1),'step',{'aria-label':'Увеличить '+p.name}))}
  modal(title,content,close){return h('div',{className:'overlay',onClick:close},h('section',{className:'modal'+(this.state.drawer&&!this.state.share?' cart-modal':''),role:'dialog','aria-modal':true,'aria-label':title,onClick:e=>e.stopPropagation(),onKeyDown:e=>{if(e.key==='Escape')close()}},h('div',{className:'modal-head'},h('h2',null,title),btn('×',close,'close',{'aria-label':'Закрыть'})),content))}
  render(){const s=this.state;let list=products.filter(p=>(s.cat==='Все'||p.cat===s.cat)&&(!s.onlyFav||s.favs.includes(p.id))&&(p.name+' '+p.cat+' '+p.desc).toLowerCase().includes(s.search.toLowerCase().trim()));if(s.sort==='asc')list.sort((a,b)=>a.price-b.price);if(s.sort==='desc')list.sort((a,b)=>b.price-a.price);const p=s.detail;const amount=p?Math.ceil(Number(s.area)*(100+Number(s.reserve))/100/p.coverage-1e-10):0;const valid=Number(s.area)>0&&Number(s.area)<=900&&s.reserve.trim()!==''&&Number(s.reserve)>=0&&Number(s.reserve)<=50&&amount>=1&&amount<=999;
