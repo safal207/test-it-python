@@ -40,8 +40,11 @@ test('catalog: grid, image, category, search, price sort and feed', async ({ pag
   await expect.poll(() => card(page).locator('img.floor-photo').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Ламинат', exact: true }).click();
   await expect(page.locator('#catalog article.product')).toHaveCount(4);
-  await page.getByRole('button', { name: 'Поиск и сортировка' }).click();
   const search = page.getByRole('textbox', { name: 'Поиск материала' });
+  if (!(await search.isVisible())) {
+    await page.getByRole('button', { name: 'Поиск и сортировка' }).click();
+  }
+  await expect(search).toBeVisible();
   await search.fill('скандинавский');
   await expect(page.locator('#catalog article.product')).toHaveCount(1);
   await expect(card(page)).toBeVisible();
