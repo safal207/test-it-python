@@ -242,6 +242,8 @@ body:has(.overlay){overflow:hidden}.fine{color:#6b493e}.telegram-bar{background:
 .hero .hero-human-copy strong{font-size:clamp(14px,1.3vw,18px);line-height:1.2;color:#332720}
 .hero .hero-human-copy span{font-size:12px;line-height:1.35;color:#63584f;overflow-wrap:anywhere}
 @media(max-width:700px){.hero .hero-human{grid-template-columns:minmax(0,100px) minmax(0,1fr);gap:10px;padding:6px;margin:2px 0}.hero .hero-human-copy strong{font-size:14px}.hero .hero-human-copy span{font-size:12px}}
+
+.catalog .cart-cta-label{min-width:0;white-space:normal;overflow-wrap:normal;line-height:1.2}
 </style></head><body><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
@@ -577,7 +579,7 @@ class App extends React.Component{
   const quickAdd=()=>this.updateCart(p.id,1);
   const notify=()=>this.setState(x=>({notify:[...new Set([...x.notify,p.id])],notice:'Демо: запрос на уведомление сохранён в этой сессии.'}));
   const cartUnit=byArea?'1 м²':'1 '+p.unit;
-  const direct=btn(h('span',{className:'cart-cta-content'},h('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:false},h('path',{d:'M3 4h2l2.4 11h11.3l2.3-8H6'}),h('circle',{cx:9,cy:20,r:1}),h('circle',{cx:18,cy:20,r:1}),h('path',{d:'M12 8v5m-2.5-2.5h5'})),h('span',null,'В корзину'),h('small',null,cartUnit)),quickAdd,'primary cart-cta',{'aria-label':'В корзину '+cartUnit+': '+p.name});
+  const direct=btn(h('span',{className:'cart-cta-content'},h('svg',{width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,focusable:false},h('path',{d:'M3 4h2l2.4 11h11.3l2.3-8H6'}),h('circle',{cx:9,cy:20,r:1}),h('circle',{cx:18,cy:20,r:1}),h('path',{d:'M12 8v5m-2.5-2.5h5'})),h('span',{className:'cart-cta-label'},'В корзину '+cartUnit)),quickAdd,'primary cart-cta',{title:'Добавить '+p.name});
   return h('article',{className:'product'+(photo?' product-interior':''),key:p.id},
     h('div',{className:'card-picture'},h('button',{className:'sample card-media '+p.look,type:'button',tabIndex:-1,onClick:open,'aria-label':'Открыть товар: '+p.name+' — '+(photo?(picturedRooms[p.id]?picturedRooms[p.id]+' · иллюстрация':'Иллюстрация интерьера'):'Образец материала')},
       floorPhoto(p),h('span',{className:'sample-caption'},photo?(picturedRooms[p.id]?picturedRooms[p.id]+' · иллюстрация':'Иллюстрация интерьера'):'Образец материала'),

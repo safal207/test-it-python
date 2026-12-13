@@ -130,8 +130,12 @@ async function verifyStoreDesign(width) {
   await expect(page.locator('.catalog .product').filter({has:page.getByRole('button',{name:'Дуб песочный, ёлочка',exact:true})}).locator('.photo-view')).toHaveText('0');
   await card.scrollIntoViewIfNeeded();
   await page.screenshot({path: `${out}/store-views-${width}.png`,animations:'disabled'});
-  const add=card.getByRole('button',{name:'В корзину 1 м²: Дуб скандинавский',exact:true});
+  const add=card.getByRole('button',{name:'В корзину 1 м²',exact:true});
   await expect(add).toBeVisible();
+  await expect(add).toHaveAccessibleName('В корзину 1 м²');
+  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+  const nameAudit=await page.evaluate(()=>window.axe.run(document,{runOnly:{type:'rule',values:['label-content-name-mismatch']}}));
+  assert.deepEqual(nameAudit.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],'Visible label must match the accessible name');
   const buyGeometry=await card.evaluate(el=>{const a=el.querySelector('.card-picture').getBoundingClientRect();const b=el.querySelector('.cart-cta').getBoundingClientRect();const c=el.querySelector('.card-specs').getBoundingClientRect();return b.top>=a.bottom && b.top-a.bottom<180 && b.bottom<=c.top && b.height>=44;});
   assert(buyGeometry,'Quick add must be near the photo and before specifications');
   await add.scrollIntoViewIfNeeded();
