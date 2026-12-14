@@ -141,7 +141,12 @@ function update(){
  render();
 }
 function goHome(){
- if(!view)return;view.controls.minPolarAngle=1.02;view.controls.maxDistance=4.55;view.controls.minDistance=2.6;view.camera.position.set(.89,1.43,2.33);view.controls.target.set(-.84,.48,-.62);view.controls.update();
+ if(!view)return;
+ const {camera,controls}=view;
+ camera.fov=56;camera.updateProjectionMatrix();
+ controls.minPolarAngle=1.02;controls.maxPolarAngle=1.37;
+ controls.maxDistance=4.55;controls.minDistance=2.6;
+ camera.position.set(.89,1.43,2.33);controls.target.set(-.84,.48,-.62);controls.update();
 }
 // OrbitControls still handles mouse and two-finger zoom. Leave vertical
 // gestures to the browser and map one horizontal swipe to a modest arc.
@@ -171,9 +176,12 @@ function touchOrbit(canvas,controls){
 function closeFloor(){
  if(!view)return;
  const {camera,controls}=view;
- controls.minPolarAngle=.28;controls.minDistance=1.9;controls.maxDistance=2.8;
- controls.target.set(0,.01,1.24);
- camera.position.set(.06,2.4,2);
+ // Keep the near corners on the floor, even when orbiting across the boards.
+ camera.fov=33;camera.updateProjectionMatrix();
+ controls.minPolarAngle=.21;controls.maxPolarAngle=.58;
+ controls.minDistance=1.5;controls.maxDistance=2.52;
+ controls.target.set(0,.01,.96);
+ camera.position.set(.05,2.1,1.62);
  controls.update();
 }
 

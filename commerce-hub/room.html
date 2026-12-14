@@ -340,4 +340,4 @@ $('split-toggle').addEventListener('click',()=>{split=split===50?100:50;updateSp
 $('furn-toggle').addEventListener('click',()=>{furnished=!furnished;if(!furnished)$('bare-room').setAttribute('href','media/loft/empty.webp');drawPhoto();$('furniture').style.display=furnished?'':'none';$('furn-toggle').setAttribute('aria-pressed',String(furnished));$('furn-toggle').textContent=furnished?'С мебелью':'Без мебели';updateSplit();});
 select(current);
 atlas.decode().then(()=>{if(current)drawLayers()}).catch(()=>{});
-</script><script type="module" src="./room3d/room-view.js?v=3"></script></body></html>
+</script><script type="module" src="./room3d/room-view.js?v=4"></script></body></html>
