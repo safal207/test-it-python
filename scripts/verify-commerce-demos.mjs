@@ -227,6 +227,27 @@ async function verifyStoreDesign(width) {
   await detailCart.getByRole('button',{name:'Закрыть',exact:true}).click();
   await expect(herring.locator('.photo-view-count')).toHaveText('1');
   await expect(herring.getByRole('button',{name:'Убрать лайк: Дуб песочный, ёлочка',exact:true})).toHaveAttribute('aria-pressed','true');
+  // Share preview and transfer of calculated quantity.
+  await page.goto(site.origin+'/commerce-hub/share/7.html?v=2');
+  await expect(page.getByRole('heading',{name:'Подложка 2 мм',exact:true})).toBeVisible();
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content',/preview-7-v2\.jpg$/);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content',/690 ₽/);
+  await expect.poll(()=>page.locator('article img').evaluate(img=>img.naturalWidth)).toBe(640);
+  await page.getByLabel('Площадь, м²').fill('40');
+  await expect(page.locator('#underlay-total')).toContainText('5 рул.');
+  await expect(page.locator('#underlay-total')).toContainText('3 450 ₽');
+  await page.getByRole('link',{name:'Посмотреть и рассчитать',exact:true}).click();
+  const underlay=page.getByRole('dialog',{name:'Подложка 2 мм',exact:true});
+  await expect(underlay.getByLabel('Площадь, м²')).toHaveValue('40');
+  await expect(underlay.locator('.detail-total')).toHaveText('5 рул. · 3 450 ₽');
+  await expect(underlay.locator('.underlay-photo')).toBeVisible();
+  await underlay.getByRole('button',{name:'Поделиться: Подложка 2 мм',exact:true}).click();
+  const underlayShare=page.getByRole('dialog',{name:'Поделиться товаром',exact:true});
+  await expect(underlayShare.locator('.share-price')).toHaveText('690 ₽ / рул.');
+  await expect(underlayShare.locator('.underlay-photo')).toBeVisible();
+  await expect(underlayShare.locator('#share-message')).toHaveValue(/share\/7\.html\?v=2/);
+  await underlayShare.getByRole('button',{name:'Закрыть',exact:true}).click();
+  await underlay.getByRole('button',{name:'Закрыть',exact:true}).click();
   // Screenshot regression: long cart and optional cross-sell must never hide checkout.
   await page.setViewportSize({width,height:width<701?650:800});
   await page.evaluate(()=>localStorage.setItem('commerce-cart-v1',JSON.stringify({2:25,8:23,11:25})));
