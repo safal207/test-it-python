@@ -316,6 +316,70 @@ async function verifyStoreDesign(width) {
   console.log(`PASS Commerce Hub storefront WOW ${width}px`);
 }
 
+async function verifyShopJourney(width) {
+  const page=await browser.newPage({viewport:{width,height:width<600?760:900},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+  const base=site.origin+'/commerce-hub/';
+  const guide=page.locator('#floor-guide');
+  const menu=page.getByRole('button',{name:'Меню',exact:true});
+  const option=name=>guide.getByRole('button',{name,exact:true});
+  const checkFit=async()=>assert(await page.evaluate(()=>{
+    const dialog=document.querySelector('#floor-guide');
+    return document.documentElement.scrollWidth<=document.documentElement.clientWidth+1&&(!dialog.open||dialog.scrollWidth<=dialog.clientWidth+1);
+  }),'Guide or page overflow at '+width);
+  await page.goto(base);
+  await menu.click();
+  await expect(guide).toBeVisible();
+  await checkFit();
+  await page.screenshot({path:out+'/menu-'+width+'.png'});
+  await option('Подобрать пол').click();
+  await option('SPC').click();
+  await option('Светлый').click();
+  await page.locator('#fg-limit').fill('2400');
+  await expect(guide.getByRole('status')).toHaveText('Совпадений нет');
+  await page.locator('#fg-limit').fill('3000');
+  await page.locator('#fg-area').fill('18,5');
+  await page.locator('#fg-reserve').fill('8');
+  await expect(guide.locator('.fg-result')).toHaveCount(1);
+  await expect(guide.locator('.fg-result')).toContainText(/57\s*800 ₽ за 20 м²/);
+  await checkFit();
+  await page.screenshot({path:out+'/finder-'+width+'.png'});
+  await option('Примерить — Дуб песочный, ёлочка').click();
+  await expect(page.locator('#chosen')).toHaveText('Дуб песочный, ёлочка');
+  await menu.click();
+  await option('Посмотреть слои').click();
+  await expect(page.locator('#composition')).toBeInViewport();
+  await page.locator('#peel').click();
+  await expect(page.locator('#focus-layer')).toContainText('Декоративная плёнка');
+  await page.locator('#swatches [data-id="3"]').click();
+  await menu.click();
+  await expect(guide.locator('.fg-current')).toContainText('Камень графит');
+  await option('Рассчитать стоимость').click();
+  const detail=page.getByRole('dialog',{name:'Камень графит',exact:true});
+  await expect(detail.getByLabel('Площадь, м²')).toHaveValue('18.5');
+  await expect(detail.getByLabel('Запас, %')).toHaveValue('8');
+  await expect(detail.locator('.detail-total')).toContainText(/20 м² · 43\s*800/);
+  await detail.locator('.detail-add').click();
+  await expect(page.locator('.cart-row')).toContainText('Камень графит');
+  await page.getByRole('button',{name:'Закрыть',exact:true}).click();
+  await menu.click();
+  await option('Каталог').click();
+  await expect(page.locator('#catalog')).toBeInViewport();
+  await page.goto(base+'#pick');
+  await expect(guide).toBeVisible();
+  await option('Сбросить фильтры').click();
+  await expect(guide.locator('.fg-result')).toHaveCount(10);
+  await page.keyboard.press('Escape');
+  await expect(guide).not.toBeVisible();
+  await checkFit();
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('PASS Commerce Hub menu, finder, room, layers, dimensions and cart '+width+'px');
+}
+
+
 async function verifyRoom(width) {
   const page = await browser.newPage({viewport: {width, height: 900}, hasTouch: width < 600, isMobile: width < 600});
   const requests = [], errors = [];
@@ -499,7 +563,7 @@ try {
   await browser.close();
   verifyFloorLayout();
   browser = await chromium.launch({ ...browserOptions, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  for (const width of [320, 390, 1440]) { await verifyStoreDesign(width); await verifyRoom(width); }
+  for (const width of [320, 390, 1440]) { await verifyStoreDesign(width); await verifyRoom(width); await verifyShopJourney(width); }
 } finally {
   await writeFile(`${out}/results.json`, JSON.stringify(results, null, 2));
   await browser?.close();

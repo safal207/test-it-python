@@ -81,10 +81,10 @@ button:not(:disabled):hover{border-color:var(--red)}
 .senses{grid-template-columns:1fr minmax(112px,auto)}
 .controls .quote{font-size:14px}
 @media(max-width:760px){.swatch i{background-size:410% 410%}.swatch{scroll-snap-align:center}.senses{grid-template-columns:minmax(0,1fr) 114px}.senses strong{line-height:1.24}#steps{padding-inline:6px;min-height:48px}.swatch{overflow-wrap:normal}}
-</style></head>
-<body><main>
-<header><a href="index.html#catalog">← В каталог</a><span>Commerce Hub · Демо</span></header>
-<h1>Примерьте <em>пол</em></h1>
+</style><link rel="stylesheet" href="guide.css?v=1"></head>
+<body><script src="guide.js?v=1"></script><main>
+<header class="room-nav"><button type="button" class="guide-menu" aria-label="Меню" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Меню</span></button><a id="room-catalog" href="index.html#catalog">Каталог</a><button type="button" class="room-find">Подобрать пол</button><a class="room-cart" href="index.html#cart">Корзина</a></header>
+<h1 id="scene-top">Примерьте <em>пол</em></h1>
 <p class="lede">Выберите образец и сравните его с основанием при одном и том же свете.</p>
 <div class="studio">
 <section class="stage" aria-label="Сцена виртуальной комнаты">
@@ -135,6 +135,18 @@ import {slot,patch,atlas,photo,project} from './room3d/surfaces.js';
 
 const leftEdge='0,680 20,678 21,668 38,665 39,660 59,659 58,652 82,648 83,610 285,548 286,554 331,551 337,546 359,545 361,539 383,539 383,534 406,533 406,529 421,529 421,525';
 const fullEdge='438,522 450,530 470,535 497,537 497,543 514,543 514,538 597,538 597,581 619,586 656,588 695,586 728,581 729,537 832,537 832,578 852,583 896,585 938,583 958,579 958,537 1041,537 1042,543 1062,543 1063,536 1087,534 1106,528 1114,520 1174,521 1183,537 1220,541 1264,539 1274,521 1304,522 1329,528 1331,555 1338,555 1339,530 1413,549 1415,554 1423,554 1424,552 1519,575 1520,598 1530,598 1531,578 1536,580';
+const G=window.FloorGuide;
+const finishes={2:'oak',5:'honey',8:'ash',9:'walnut',10:'herringbone',11:'cement',3:'graphite',6:'travertine',12:'terrazzo',13:'terracotta'};
+G.start(designs.map(p=>({...p,unavailable:p.id===13,image:'media/floor-'+finishes[p.id]+'.webp'})),(action,id)=>{
+ if(!['scene','composition'].includes(action))return false;
+ if(action==='scene'&&split===0)split=100;
+ if(current!==id||action==='scene')select(id);
+ const dest=action==='composition'?'composition':'scene-top';
+ history.replaceState(null,'',G.room(id,G.size,'#'+dest));
+ $(dest).scrollIntoView({block:'start'});return true
+});
+document.querySelector('.guide-menu').onclick=G.menu;
+document.querySelector('.room-find').onclick=()=>G.finder();
 let revision=0;
 async function drawPhoto(){
  const p=xBy(current),pic=photo(furnished),key=++revision;
@@ -324,7 +336,13 @@ function select(id){
  requestAnimationFrame(()=>$('scene').classList.add('is-shifting'));
  for(const b of buttons.children)b.setAttribute('aria-pressed',String(+b.dataset.id===id));
  $('chosen').textContent=p.name;$('price').textContent=id?amount(p.price)+' ₽ / м²':'';
- $('quote-link').hidden=!id;$('quote-link').href='index.html?product='+id;
+ $('quote-link').hidden=!id;G.choose(id);
+ $('quote-link').href=G.shop(id,'#calculate');
+ $('room-catalog').href=G.shop(null,'#catalog');
+ document.querySelector('.room-cart').href=G.shop(null,'#cart');
+ const url=new URL(location.href);
+ if(url.searchParams.has('product')||id!==2){url.searchParams.set('product',id);history.replaceState(null,'',url)}
+ $('quote-link').textContent=(id===13?'Под заказ · рассчитать':'Рассчитать этот пол')+(G.size.area!=='20'||G.size.reserve!=='10'?' · '+G.size.area.replace('.',',')+' м² + '+G.size.reserve.replace('.',',')+'%':'');
  $('stage-cover').textContent=id?p.name:'Без покрытия';
  $('construction-label').textContent=id?f.label+'. Пример строения. Сверьте слои с паспортом товара.':f.label+'. Нас интересует состояние основания до укладки.';
  removed=activeLayer=0;showConstruction(f);
