@@ -248,6 +248,11 @@ async function verifyStoreDesign(width) {
   await expect(underlayShare.locator('#share-message')).toHaveValue(/share\/7\.html\?v=2/);
   await underlayShare.getByRole('button',{name:'Закрыть',exact:true}).click();
   await underlay.getByRole('button',{name:'Закрыть',exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // A product deep link intentionally reopens the detail on reload.
+  // Start the independent cart regression from the canonical catalog URL.
+  await page.goto(site.origin+'/commerce-hub/');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   // Screenshot regression: long cart and optional cross-sell must never hide checkout.
   await page.setViewportSize({width,height:width<701?650:800});
   await page.evaluate(()=>localStorage.setItem('commerce-cart-v1',JSON.stringify({2:25,8:23,11:25})));
