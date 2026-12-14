@@ -45,12 +45,9 @@ permissions:
 jobs:
   demos:
     name: Project demos / ${{ matrix.suite }}
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --init --ipc=host
-    # Allow extra time for the Playwright image pull on the game-missions job.
-    timeout-minutes: ${{ matrix.suite == 'game-missions' && 22 || 12 }}
+    # Match the Ubuntu release of the former Playwright Noble image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +59,8 @@ jobs:
           node-version: "22"
       - name: Install pinned browser and accessibility tools
         run: npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.55.0 axe-core@4.10.3
+      - name: Install Chromium and OS dependencies for pinned Playwright
+        run: ./node_modules/.bin/playwright install --with-deps chromium
       - name: Verify project source
         run: npm run check
       - name: Exercise choices, exports, recovery and responsive layouts
