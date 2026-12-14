@@ -360,13 +360,12 @@ body,.stage,.stage .shell{background:#fffbf5}
 .fit-title h1{font:700 clamp(38px,4.95vw,68px)/1.07 Fit,Arial,sans-serif;margin:0 0 14px;letter-spacing:-.061em}
 .fit-title em{color:var(--clay);font:italic 700 1.055em/1.1 FitIt,Georgia,serif;letter-spacing:-.045em}
 .fit-title p{font-size:clamp(15px,1.5vw,19px);color:var(--muted);max-width:38ch;margin:0;letter-spacing:-.015em}
-.fit-scene{grid-area:scene;align-self:stretch;width:100%;isolation:isolate;position:relative;overflow:hidden;border-radius:21px;background:#d7b794;min-width:0;min-height:0;aspect-ratio:1/1;user-select:none;-webkit-user-select:none}
+.fit-scene{grid-area:scene;align-self:stretch;width:100%;isolation:isolate;position:relative;overflow:hidden;border-radius:21px;background:#d7b794;min-width:0;min-height:0;aspect-ratio:1/1;user-select:none;-webkit-user-select:none;--fit-visible-pos:var(--fit-animated-pos,var(--pos))}
 .fit-scene>img{display:block;position:absolute;inset:0;pointer-events:none;width:100%;height:100%;object-fit:cover;object-position:center 55%}
-.fit-wood{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
-.fit-divider,.fit-handle{position:absolute;left:var(--pos);pointer-events:none;transform:translateX(-50%)}
+.fit-wood{clip-path:inset(0 calc(100% - var(--fit-visible-pos)) 0 0)}
+.fit-divider,.fit-handle{position:absolute;left:var(--fit-visible-pos);pointer-events:none;transform:translateX(-50%)}
 .fit-divider{top:0;width:2px;height:100%;background:#fffcf3;box-shadow:0 0 6px #30160136}
-.fit-handle{top:66%;left:clamp(27px,var(--pos),calc(100% - 27px));transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fffcf6;box-shadow:0 1px 16px #30160138;color:#692d23}
-@media (prefers-reduced-motion:no-preference){.fit-tween .fit-wood{transition:clip-path .39s ease-out}.fit-tween .fit-divider,.fit-tween .fit-handle{transition:left .39s ease-out}}
+.fit-handle{top:66%;left:clamp(27px,var(--fit-visible-pos),calc(100% - 27px));transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fffcf6;box-shadow:0 1px 16px #30160138;color:#692d23}
 .fit-scene input.fit-drag{appearance:none;-webkit-appearance:none;display:block;position:absolute;inset:0;border:0;padding:0;margin:0;width:100%;height:100%;background:transparent;opacity:.001;cursor:ew-resize;touch-action:pan-y}
 .fit-drag::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:1px;background:transparent}
 .fit-drag::-moz-range-thumb{border:0;width:1px;height:1px;background:transparent}
@@ -480,7 +479,7 @@ body,.stage,.stage .shell{background:#fffbf5}
 }
 @media(max-height:700px) and (max-width:800px){.fit{gap:8px}.fit-scene{height:clamp(155px,28svh,200px)}.fit-intro .fit-portrait{min-height:144px}.fit-title h1{font-size:28px}.fit-title p{font-size:12px}}
 
-</style><link rel="stylesheet" href="guide.css?v=1"></head><body><script src="guide.js?v=1"></script><div id="root"></div><script>/*
+</style><link rel="stylesheet" href="guide.css?v=1"></head><body><script src="guide.js?v=1"></script><script src="fit-motion.js?v=1"></script><div id="root"></div><script>/*
  React v16.0.0
  react.production.min.js
 
@@ -794,10 +793,11 @@ const quoteFor=(product,area,reserve)=>{
 };
 const tourIcon=(name,size=22)=>h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:({finder:'M4 7h6m4 0h6M4 17h11m4 0h1M10 4v6m6 4v6',drag:'M8 6l-6 6 6 6 M16 6l6 6-6 6',next:'M3 12h17M14 5l7 7-7 7',play:'M7 4L20 12 7 20Z',check:'M5 12l5 5L20 6',reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',bag:'M4 7h16l1 14H3L4 7zM8 9V6a4 4 0 0 1 8 0v3',cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',open:'M5 19 19 5M6 5h13v13',more:'M5 9l7 7 7-7'})[name],fill:name==='play'?'currentColor':'none'}));
 class FitHero extends React.Component{
- constructor(props){super(props);this.state={percent:50,selected:0,...G.initial,motion:false}}
+ constructor(props){super(props);this.state={percent:50,selected:0,...G.initial};this.bindScene=el=>{this.fitMotion?.dispose();this.fitMotion=el?window.FloorFitMotion?.(el):null}}
  componentDidMount(){trackFit('visit')}
- pick(id){if(id){trackFit('choose',id);G.choose(id)}this.setState({percent:id===10?100:id===3?0:50,selected:id,motion:true});}
- slide(x){const pct=Math.min(100,Math.max(0,Number(x)));if(!this.moved){trackFit('compare');this.moved=true}if(pct===100||pct===0){G.choose(pct===100?10:3);trackFit('choose',pct===100?10:3)}this.setState({percent:pct,selected:pct===100?10:pct===0?3:0,motion:false})}
+ componentWillUnmount(){this.fitMotion?.dispose()}
+ pick(id){const percent=id===10?100:id===3?0:50;if(id){trackFit('choose',id);G.choose(id)}this.fitMotion?.animate(this.state.percent,percent);this.setState({percent,selected:id});}
+ slide(x){const pct=Math.min(100,Math.max(0,Number(x)));this.fitMotion?.stop();if(!this.moved){trackFit('compare');this.moved=true}if(pct===100||pct===0){G.choose(pct===100?10:3);trackFit('choose',pct===100?10:3)}this.setState({percent:pct,selected:pct===100?10:pct===0?3:0})}
  playFilm(){const el=this.film;el.showModal();document.documentElement.style.overflow='hidden';this.video.currentTime=0;this.video.play()?.catch(()=>{})}
  stopFilm(){this.video.pause();document.documentElement.style.overflow='';}
  render(){
@@ -820,7 +820,7 @@ class FitHero extends React.Component{
     btn(h('span',{style:{display:'contents'}},h('span',{className:'fit-story-name'},h('strong',null,label),h('span',null,'Видео · 12 с')),h('i',null,tourIcon('play',17))),()=>this.playFilm(),'fit-film')
    ),
 
-   h('div',{className:'fit-scene'+(s.motion?' fit-tween':''),style:{'--pos':pos+'%'}},
+   h('div',{className:'fit-scene',ref:this.bindScene,style:{'--pos':pos+'%'}},
     h('img',{src:ART.slate,alt:'Гостиная с графитовой плиткой',width:1100,height:1100}),
     h('img',{className:'fit-wood',src:ART.oak,alt:'Та же гостиная с покрытием под дуб ёлочкой',width:1100,height:1100}),
     h('input',{className:'fit-drag',type:'range',min:0,max:100,step:1,value:pos,onInput:e=>this.slide(e.target.value),onChange:e=>{if(Number(e.target.value)!==this.state.percent)this.slide(e.target.value)},'aria-label':'Сравнить дуб и графит в гостиной','aria-valuetext':'Дуб '+pos+'%, графит '+(100-pos)+'%'}),
