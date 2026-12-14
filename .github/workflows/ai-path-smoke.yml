@@ -49,7 +49,8 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
       options: --init --ipc=host
-    timeout-minutes: 12
+    # Allow extra time for the Playwright image pull on the game-missions job.
+    timeout-minutes: ${{ matrix.suite == 'game-missions' && 22 || 12 }}
     strategy:
       fail-fast: false
       matrix:
