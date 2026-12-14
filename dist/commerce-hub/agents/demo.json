@@ -1,0 +1,36 @@
+{
+  "name": "Commerce Hub",
+  "status": "demo_only",
+  "currency": "RUB",
+  "live_orders": false,
+  "accepts_payment": false,
+  "tasks": [
+    {
+      "id": "catalog",
+      "name": "Find a floor covering",
+      "url": "https://safal207.github.io/test-it-python/commerce-hub/#catalog",
+      "input": "Material category or a product the user wants to inspect.",
+      "actions": "Open the catalog, select a category, and open a material card to review the demonstration price and description.",
+      "result": "Example: Scandinavian Oak, laminate, 1,790 RUB per square meter in this demo.",
+      "limit": "Prices, stock status and photos are demonstration data, not a seller quote."
+    },
+    {
+      "id": "room",
+      "name": "Preview a floor and inspect layers",
+      "url": "https://safal207.github.io/test-it-python/commerce-hub/room.html?product=2",
+      "input": "One sample floor: product 2 is Scandinavian Oak.",
+      "actions": "Switch materials in the furnished room, change to before/after mode, or open the composition section and separate layers.",
+      "result": "An interactive illustration of floor choice, with an example layer breakdown.",
+      "limit": "Not photo-matching for an actual room, a product data sheet, or an environmental certification."
+    },
+    {
+      "id": "calculate",
+      "name": "Calculate floor quantity and cost",
+      "url": "https://safal207.github.io/test-it-python/commerce-hub/?product=2#calculate",
+      "input": "Measured area in square meters and a selectable waste percentage.",
+      "actions": "Open the calculator for product 2, enter 20 m² and 10% reserve, then compare the required quantity and estimated cost.",
+      "result": "22 m² and 39,380 RUB at the example price. A user can add the estimate to a browser-local demo cart.",
+      "limit": "No real checkout, payment, stock reservation, fulfillment, or seller order is made."
+    }
+  ]
+}
