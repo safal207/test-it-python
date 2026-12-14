@@ -92,26 +92,49 @@ async function verifyStoreDesign(width) {
   page.on('response', r => { if (r.status() >= 400) failures.push(r.url()); });
   await page.goto(site.origin + '/commerce-hub/');
   await expect(page.getByRole('heading', {name: 'Дуб или плитка?'})).toBeVisible();
-  for (const [selector, imageWidth] of [['.wow-wordmark',344],['.wow-scene img',780]]) {
+  for (const [selector, imageWidth] of [['.wow-wordmark',680],['.fit-portrait img',960],['.fit-wood',1100],['.fit-scene>img:first-child',1100]]) {
     await expect.poll(() => page.locator(selector).evaluate(img => img.naturalWidth)).toBe(imageWidth);
   }
-  await expect(page.getByRole('link', {name:'Примерить пол',exact:true})).toHaveAttribute('href','room.html?product=10');
-  await expect(page.getByRole('link',{name:'Камень графит — примерить графитовую плитку'})).toHaveAttribute('href','room.html?product=3');
   await expect(page.getByRole('button',{name:'Смотреть каталог',exact:true})).toBeVisible();
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), 'Storefront horizontal overflow');
-  assert(!requests.some(url => url.includes('/vendor/') || url.includes('.glb')), 'Storefront must not load 3D');
-  const layout = await page.evaluate(() => {const a=document.querySelector('.wow-scene').getBoundingClientRect();const b=document.querySelector('.wow-actions').getBoundingClientRect();return {sceneBottom:a.bottom,actionsTop:b.top,sceneLeft:a.left,actionsRight:b.right};});
-  if(width<701) assert(layout.sceneBottom <= layout.actionsTop+1,'Mobile CTA must follow the photo');
-  else assert(layout.actionsRight <= layout.sceneLeft+1,'Desktop CTA must sit left of photo');
-  const human = page.locator('.hero-human');
-  await expect(human).toBeVisible();
-  await expect(human.getByText('Выбирайте как дома')).toBeVisible();
-  await expect(human.locator('img')).toHaveAttribute('loading','lazy');
-  await human.scrollIntoViewIfNeeded();
-  await expect.poll(()=>human.locator('img').evaluate(img=>img.naturalWidth)).toBe(1040);
-  assert(await page.evaluate(()=>{const a=document.querySelector('.wow-primary').getBoundingClientRect();const b=document.querySelector('.hero-human').getBoundingClientRect();return b.top>=a.bottom && b.right<=document.documentElement.clientWidth;}),'Editorial photo must follow and not cover the main CTA');
-  await page.evaluate(()=>window.scrollTo(0,0));
-  await page.screenshot({path: `${out}/store-wow-${width}.png`,animations:'disabled'});
+  assert(!requests.some(url => url.includes('/vendor/') || url.includes('.glb') || url.includes('.mp4')), 'Storefront must defer 3D and video');
+  const layout = await page.evaluate(() => {
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const a=rect('.fit-scene'),b=rect('.fit-config'),c=rect('.fit-portrait img'),d=rect('.fit-film');
+    return {sceneBottom:a.bottom,actionsTop:b.top,sceneRight:a.right,actionsLeft:b.left,
+      introAbove:Math.max(c.bottom,d.bottom)<=a.top+1 && d.right<=document.documentElement.clientWidth+1};
+  });
+  assert(layout.introAbove,'The shopper and video button must appear above the room');
+  if(width<=800) assert(layout.sceneBottom <= layout.actionsTop+1,'Mobile CTA must follow the photo');
+  else assert(layout.sceneRight <= layout.actionsLeft+1,'Desktop CTA must sit right of photo');
+  const fitShopper=page.locator('.fit-portrait img'), slider=page.locator('.fit-drag');
+  await expect(fitShopper).toBeInViewport();
+  await expect(fitShopper).toHaveAttribute('src','media/try-on/doubt.webp');
+  await expect(page.locator('.fit-film')).toContainText('Как я выбрала пол?');
+  await expect(slider).toHaveValue('50');
+  await page.screenshot({path:out+'/store-wow-'+width+'.png',animations:'disabled'});
+  for(const [key,id,pic,film,price] of [['End',10,'choice','wood',/63\s*580/],['Home',3,'choice-slate','graph',/48\s*180/]]){
+    await slider.press(key);
+    await expect(page.locator('.fit-room')).toHaveAttribute('href','room.html?product='+id);
+    await expect(fitShopper).toHaveAttribute('src','media/try-on/'+pic+'.webp');
+    await expect(page.locator('.fit-dialog video')).toHaveAttribute('src','media/try-on/'+film+'.mp4');
+    await expect(page.locator('.fit-add')).toContainText(price);
+  }
+  await expect(page.locator('.fit-film')).toContainText('Беру графит!');
+  await page.locator('#fit-area').fill('0');
+  await expect(page.locator('.fit-add')).toBeDisabled();
+  await page.locator('#fit-area').fill('18,5');
+  await expect(page.locator('.fit-add')).toContainText(/45\s*990/);
+  await page.locator('.fit-add').click();
+  const fitCart=page.getByRole('dialog',{name:'Корзина',exact:true});
+  await expect(fitCart.locator('.cart-row')).toContainText(/21\s*м²/);
+  await expect(fitCart.locator('.cart-total-line strong')).toHaveText('45 990 ₽');
+  const counts=await page.evaluate(()=>JSON.parse(localStorage.getItem('commerce-fit-v1')));
+  assert.deepEqual([counts.visit,counts.compare,counts.choose,counts.add],[1,1,1,1]);
+  await fitCart.getByRole('button',{name:'Удалить: Камень графит',exact:true}).click();
+  await expect(fitCart.locator('.cart-row')).toHaveCount(0);
+  await fitCart.getByRole('button',{name:'Закрыть',exact:true}).click();
+  await page.reload();
   await page.getByRole('button',{name:'Смотреть каталог',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Выберите материал'})).toBeVisible();
   const card = page.locator('.catalog .product').filter({has:page.getByRole('button',{name:'Дуб скандинавский',exact:true})});
