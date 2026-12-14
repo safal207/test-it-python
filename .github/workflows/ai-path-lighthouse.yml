@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - "dist/ai-path/**"
+      - "dist/commerce-hub/**"
       - "scripts/verify-ai-path.mjs"
       - "scripts/verify-project-funnel.mjs"
       - "scripts/build-neural-courses.mjs"

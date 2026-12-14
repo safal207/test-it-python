@@ -113,6 +113,30 @@ async function verifyStoreDesign(width) {
   await expect(page.locator('.fit-film')).toContainText('Как я выбрала пол?');
   await expect(slider).toHaveValue('50');
   await page.screenshot({path:out+'/store-wow-'+width+'.png',animations:'disabled'});
+  // Inspect the same event turn: the input tracks the target immediately, while only
+  // the visual divider interpolates. A slider move cancels any in-flight tween.
+  const scene = page.locator('.fit-scene');
+  const selectOak = () => page.locator('.fit-tile[data-product="10"]').evaluate(button => {
+    button.click();
+    return document.querySelector('.fit-scene').style.getPropertyValue('--fit-animated-pos');
+  });
+  assert.equal(await selectOak(), '50.00%', 'The button starts from the displayed split');
+  await expect(slider).toHaveValue('100');
+  await expect.poll(() => scene.evaluate(node => node.style.getPropertyValue('--fit-animated-pos'))).toBe('');
+  await expect(page.locator('.fit-tile[data-product="10"]')).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Сравнить оба покрытия снова'}).click();
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('51');
+  assert.equal(await scene.evaluate(node => node.style.getPropertyValue('--fit-animated-pos')), '', 'Keyboard slider cancels the tween');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal(await selectOak(), '', 'Reduced motion switches instantly');
+  await expect(slider).toHaveValue('100');
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveValue('99');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.evaluate(() => { localStorage.removeItem('commerce-fit-v1'); sessionStorage.clear(); });
+  await page.reload();
+  await expect(slider).toHaveValue('50');
   for(const [key,id,pic,film,price] of [['End',10,'choice','wood',/63\s*580/],['Home',3,'choice-slate','graph',/48\s*180/]]){
     await slider.press(key);
     await expect(page.locator('.fit-room')).toHaveAttribute('href','room.html?product='+id);
