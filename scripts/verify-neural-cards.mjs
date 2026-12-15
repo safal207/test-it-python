@@ -202,7 +202,7 @@ try {
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         if (route === 'home') {
           // Inline navigation must be identifiable even when link and paragraph colours match.
-          for (const selector of ['#unity-course-entry', '#portfolio .section-top > p > a']) {
+          for (const selector of ['#unity-course-entry', '#portfolio .section-top > p > a[href="demos.html"]', '#portfolio .section-top > p > a[href="#ai-video-projects"]']) {
             const link = page.locator(selector);
             await expect(link).toHaveCount(1);
             await expect(link).toHaveCSS('text-decoration-line', 'underline');
