@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Virtual room | Commerce Hub</title><meta name="description" content="Try different floors in a virtual room and compare patterns. An interactive showroom demo."><link rel="icon" type="image/webp" href="media/wow-wordmark.webp">
+<style>
+:root{color-scheme:only light;--bg:#fff8ee;--ink:#351e1a;--sub:#69483b;--red:#bd2a20;--deep:#81201b;--line:#e8cdb8}*{box-sizing:border-box}body{margin:0;background:#f4e3d1;color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif}main{max-width:1120px;margin:auto;background:var(--bg);padding:16px clamp(12px,3vw,34px) 32px;min-height:100vh}header{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}a{color:var(--deep)}header a{min-height:44px;display:inline-flex;align-items:center;font-weight:720}header span{font-size:12px;color:var(--sub)}h1,h2,p{margin:0}h1{font-size:clamp(35px,6.6vw,67px);line-height:1;letter-spacing:-.06em;margin:8px 0;color:var(--deep)}.lede{color:var(--sub);margin:0 0 15px;max-width:60ch}.studio{display:grid;grid-template-columns: minmax(0,1.67fr) minmax(260px,1fr);gap:14px;align-items:start}.stage,.controls,.section{border:1px solid var(--line);border-radius:17px;background:#fffdf9;min-width:0}.stage{overflow:hidden}.canvas{position:relative;background:#e1c4a8}.scene{display:block;width:100%;height:auto}.labels{display:flex;justify-content:space-between;gap:10px;padding:8px 10px 0;color:var(--sub);font-size:12px}.labels strong:first-child{color:#654a3c}.slider{padding:0 10px 9px}.slider input{display:block;width:100%;margin:0;height:44px;accent-color:var(--red)}.slider input:disabled{opacity:.5}.controls{padding:12px;display:grid;gap:9px}.controls h2{font-size:20px;line-height:1.15}.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.swatch,.toggle,button{font:inherit;cursor:pointer}.swatch,.toggle{min-height:48px;color:var(--deep);background:#fff8ee;border:1px solid var(--line);border-radius:10px;padding:5px;line-height:1.1}.swatch{display:flex;align-items:center;gap:5px;text-align:left;font-size:12px;font-weight:750;overflow-wrap:anywhere}.swatch i{width:24px;height:24px;flex:0 0 24px;border-radius:5px;border:1px solid #6b493e7f}.swatch[aria-pressed=true],.toggle[aria-pressed=true]{border:2px solid #a32820;background:#f9e3ce}.toggle{font-size:13px;font-weight:750;flex:1;min-width:0}.toggle-set{display:flex;gap:5px}.quote{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-radius:11px;background:#f8e6d2;padding:8px;font-size:14px;min-height:49px}.quote strong{font-size:20px;color:var(--deep)}.cta{display:grid;place-items:center;min-height:45px;padding:7px 10px;color:white;background:var(--red);font-weight:780;border-radius:11px;text-align:center;text-decoration:none}.cta[hidden]{display:none}.section{margin-top:14px;padding:clamp(12px,2.1vw,22px)}.section h2{font-size:clamp(24px,3.8vw,34px);line-height:1.12;letter-spacing:-.04em;margin-bottom:7px}.fine{color:var(--sub);font-size:13px}.layer-list{display:grid;gap:5px;margin:12px 0;padding-left:0;list-style:none}.layer{display:grid;grid-template-columns:48px 1fr;gap:9px;min-width:0;align-items:start}.layer i{display:block;height:14px;margin-top:3px;background:var(--tone);border-radius:3px;border:1px solid #70493665;box-shadow:2px 3px 0 #572d2430;transform:skewX(-11deg)}.layer strong{display:block;line-height:1.2}.layer span{font-size:13px;color:var(--sub)}.docs-grid{display:grid;gap:7px}.docs-grid p{padding:8px 10px;background:#fcf1e4;border-radius:8px}.docs-grid strong{color:var(--deep)}details summary{min-height:44px;display:flex;align-items:center;font-weight:720;color:var(--deep);cursor:pointer}details a{display:inline-block;padding:6px 6px 6px 0}.divider line{stroke:#fff9ee;stroke-width:3}.divider circle{fill:#fff9ee;stroke:#714a37;stroke-width:2}.divider path{stroke:#81201b;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}.scene.is-shifting #finish{animation:swap .18s ease-out both}@keyframes swap{from{opacity:.6}to{opacity:1}}:where(button,a,input):focus-visible{outline:3px solid #81201b;outline-offset:3px}
+@media(max-width:720px){.studio{grid-template-columns:1fr;gap:9px}.swatches{grid-template-columns:repeat(auto-fit,minmax(106px,1fr))}.controls{padding:9px}.stage,.controls{border-radius:13px}}
+@media(prefers-reduced-motion:reduce){.scene.is-shifting #finish{animation:none}}
+.section{scroll-margin:12px}.construction{margin:13px 0;padding:12px;background:#fcf1e4;border:1px solid var(--line);border-radius:13px}.construction-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:start}.cutaway{display:block;width:100%;height:auto;background:#fff9f0;border-radius:10px}.cutaway polygon{stroke:#704936;stroke-width:1;stroke-linejoin:round}.cutaway g.is-active polygon{stroke:#81201b;stroke-width:2}.cutaway text{fill:#fff;font:700 12px system-ui}.construction .slider{padding:0}.construction label{display:block;font-weight:760;color:var(--deep);font-size:14px;margin-top:8px}.range-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);gap:6px}.layer-list{margin:0}.layer{display:block}.layer-choice{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;min-height:44px;width:100%;padding:7px;text-align:left;background:#fffdf9;color:var(--ink);border:1px solid var(--line);border-radius:8px}.layer-choice[aria-pressed=true]{border-color:#81201b;background:#ffead8}.layer-choice .layer-number{display:grid;place-items:center;min-height:23px;margin-top:1px;border-radius:5px;border:1px solid #704936;background:var(--tone);color:#27170f;font-weight:750}.layer-choice .layer-number strong{display:block;min-width:16px;text-align:center;background:#fff9ef;border-radius:6px}.layer-choice .layer-info{color:inherit}.composition-link{font-size:13px;font-weight:720;display:inline-flex;align-items:center;min-height:38px;justify-self:start}@media(max-width:640px){.construction-grid{grid-template-columns:1fr}}.composition-link[hidden]{display:none}.stage .scene[hidden],.stage .three-panel[hidden]{display:none}.three-host{width:100%;aspect-ratio:1.55;background:#ead5b2}.three-host canvas{display:block;width:100%;height:100%;touch-action:pan-y}.room-viewbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px 0}.room-viewbar .toggle,.three-buttons .toggle{min-height:44px;flex:0 0 auto;padding:5px 10px}.three-buttons{background:#fcf1e4;padding:4px 8px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}.three-buttons .toggle{min-width:44px;font-size:14px}.three-buttons .toggle:nth-last-child(-n+2){flex:1 0 auto}
+#three-scale{background:#fcf1e4;padding:1px 10px 7px;font-size:13px;font-weight:650}
+@media(max-width:820px){.three-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.three-buttons .toggle:nth-last-child(-n+2){grid-column:span 2}}.room-viewbar .toggle[hidden]{display:none}@font-face{font-family:Fit;src:url('media/try-on/regular.woff')}@font-face{font-family:Fit;src:url('media/try-on/bold.woff');font-weight:700}
+@font-face{font-family:Accent;src:url('media/try-on/italic.woff');font-style:italic;font-weight:700}
+:root{--ink:#291d17;--sub:#6b584e;--deep:#97291b;--red:#b72b1e;--line:#e4d7c8;--bg:#fffbf5}
+body{background:var(--bg);font:16px/1.4 Fit,system-ui,sans-serif}
+main{max-width:1260px;padding-top:5px}
+header{margin-bottom:14px;border-bottom:1px solid var(--line);font-size:14px}
+header a{text-decoration:none}
+h1{font-size:clamp(31px,4.2vw,55px);line-height:1.04;color:var(--ink);letter-spacing:-.05em}
+h1 em{font:italic 700 1.07em/1 Accent,Georgia,serif;color:#b8301e}
+.lede{font-size:15px;max-width:none}
+.studio{grid-template-columns:minmax(0,1.5fr) minmax(355px,1fr);gap:22px}
+.stage,.controls,.section{background:transparent;border:0;border-radius:0}
+.canvas{border-radius:18px;overflow:hidden;background:#eee3d7}
+.scene{isolation:isolate;aspect-ratio:3/2}
+.controls{padding:0;gap:12px}
+.swatches{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.swatch,.toggle,button{color:var(--ink);background:#fffdf9;font-weight:700;border:1px solid var(--line);border-radius:12px;min-height:44px}
+.swatch{font-size:13px;gap:8px;line-height:1.23;padding:5px}
+.swatch i{width:44px;height:44px;flex-basis:44px;background-size:412%;border:0;border-radius:8px;box-shadow:inset 0 0 0 1px #35190616}
+.swatch[aria-pressed=true],.toggle[aria-pressed=true],.layer-choice[aria-pressed=true]{color:var(--deep);border:1px solid var(--red);background:#fff4ea;box-shadow:inset 0 0 0 .5px var(--red)}
+button:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover{border-color:var(--red)}
+.room-viewbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px 0 0}
+.room-viewbar .toggle{font-size:14px;padding:4px 2px}
+#three-status{grid-column:1/-1}
+#three-status:empty{display:none}
+.labels{padding:10px 1px 0;font-size:13px}
+.slider{padding:0}
+#split-note{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+.senses{border-top:1px solid var(--line);padding:13px 0 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 13px}
+.senses strong{font-size:16px;display:block;letter-spacing:-.02em}
+#steps{display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 13px;color:var(--deep);font-size:14px}
+.senses .hint{grid-column:1/-1;font-size:12px}
+.quote{background:transparent;padding:4px 0;min-height:0;font-size:15px}
+.quote strong{color:var(--ink)}
+.cta{min-height:50px}
+.composition-link{min-height:28px}
+.section{border-top:1px solid var(--line);margin-top:24px;padding:24px 0}
+.construction{background:transparent;border:0;padding:0}
+.construction-grid{gap:clamp(16px,4vw,48px);align-items:center}
+.cutaway{background:radial-gradient(ellipse at 60% 50%,#fffdfa,#f3e8da);border-radius:16px;cursor:pointer}
+.layer-list{gap:8px}
+.layer-choice{padding:12px 10px;align-items:center;border-radius:12px;gap:12px}
+.layer-choice .layer-number{border:0;height:32px;border-radius:50%;background:#f2e6d9}
+.layer-choice .layer-number strong{background:none;color:#40251c}
+.layer-choice[aria-pressed=true] .layer-number{background:var(--red)}
+.layer-choice[aria-pressed=true] .layer-number strong{color:white}
+.layer-info strong{font-size:16px}.layer-state:not(:empty){display:block;margin-top:5px}
+.peeled{border-style:dashed;background:transparent;color:#69584d}
+#focus-layer{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.layer-heading,.macro-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.peel-bar{display:flex;gap:8px;margin:8px 0 12px}
+.peel-bar button,.layer-heading button{font-size:14px;padding:7px 12px}
+#peel{background:var(--ink);color:white;flex:1}
+#scale-note{margin-top:15px}
+#enlarge{width:min(90vw,530px);background:#fffbf5;color:var(--ink);border:0;border-radius:20px;padding:18px}
+#enlarge::backdrop{background:#21150fb5}
+#macro{height:min(45vh,440px);background-position:center;border-radius:12px;margin-bottom:12px}
+#zoom-name{font-size:20px;line-height:1.1}
+#zoom-value{float:right}#enlarge button{min-width:44px;font-size:22px}
+.three-buttons{background:#eee5da;gap:6px;padding:8px}
+#three-scale{background:#eee5da}
+@media(max-width:890px){.studio{grid-template-columns:minmax(0,1.3fr) minmax(302px,1fr);gap:16px}.swatch i{width:36px;height:39px;flex-basis:36px}.swatch{font-size:12px;gap:6px}.senses strong{font-size:14px}}
+@media(max-width:760px){.studio{grid-template-columns:1fr}.stage{overflow:visible}.swatches{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:4px;padding:4px;gap:8px;scrollbar-width:thin;max-width:100%}.controls{grid-template-columns:minmax(0,1fr);gap:8px}.swatch{flex-direction:column;align-items:stretch;flex:0 0 clamp(104px,28vw,142px);scroll-snap-align:start;gap:5px;padding:5px;justify-content:flex-start}.swatch i{width:100%;height:60px;flex:0 0 60px;background-size:412% auto}.swatch{font-size:12px}.lede{font-size:14px;margin-bottom:12px}.section{margin-top:16px;padding:16px 0}.senses{gap:6px 9px;padding-top:10px}.senses .hint{font-size:11.5px}#steps{padding:5px 8px;font-size:13px;max-width:125px;line-height:1.2}.room-viewbar .toggle{font-size:13px}header{margin-bottom:9px}header span{font-size:11px}.construction-grid{grid-template-columns:minmax(0,1fr)}.quote strong{font-size:18px}.layer-heading button{padding-inline:7px}.composition-link{min-height:40px}}
+@media(max-width:365px){header span{display:none}h1{font-size:28px}.lede{font-size:13px}.room-viewbar .toggle{font-size:12px}.layer-heading button{font-size:12px}#focus-layer{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){
+ .sheet.lift{animation:lift .32s ease-out both;pointer-events:none}
+ @keyframes lift{to{opacity:0;transform:translate(24px,-68px)}}
+}
+#cutaway .sheet{cursor:pointer}
+#macro{touch-action:pan-y}
+.swatch i{background-size:410% 410%}
+.senses{grid-template-columns:1fr minmax(112px,auto)}
+.controls .quote{font-size:14px}
+@media(max-width:760px){.swatch i{background-size:410% 410%}.swatch{scroll-snap-align:center}.senses{grid-template-columns:minmax(0,1fr) 114px}.senses strong{line-height:1.24}#steps{padding-inline:6px;min-height:48px}.swatch{overflow-wrap:normal}}
+</style><link rel="stylesheet" href="guide.css?v=1"><link rel="alternate" hreflang="ru" href="https://safal207.github.io/test-it-python/commerce-hub/room.html"><link rel="alternate" hreflang="en-GB" href="https://safal207.github.io/test-it-python/commerce-hub/room-en.html"><style>.locale-bar{box-sizing:border-box;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:8px clamp(14px,4vw,36px);background:#f9fbf8;color:#17251f;border-bottom:1px solid #dce4dd;font:600 13px/1.45 system-ui,sans-serif}.locale-bar a{color:#21694e;text-underline-offset:3px}.locale-bar span{color:#55645c}</style></head>
+<body><nav class="locale-bar" aria-label="Language"><span aria-current="true">English</span><a id="language-link" href="room.html" lang="ru" hreflang="ru">Русский</a></nav><script>const languageLink=document.getElementById('language-link');languageLink.href=languageLink.getAttribute('href')+location.search+location.hash;</script><script src="guide-en.js?v=1"></script><main>
+<header class="room-nav"><button type="button" class="guide-menu" aria-label="Menu" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Menu</span></button><a id="room-catalog" href="index.html#catalog">Catalogue</a><button type="button" class="room-find">Find your floor</button><a class="room-cart" href="index.html#cart">Basket</a></header>
+<h1 id="scene-top">Try this <em>floor</em></h1>
+<p class="lede">Choose a sample and compare it with the bare floor under the same lighting.</p>
+<div class="studio">
+<section class="stage" aria-label="Virtual room scene">
+<div class="canvas"><svg id="scene" class="scene" viewBox="0 0 1080 720" role="img" aria-labelledby="picture-title">
+<title id="picture-title">Virtual living room</title>
+<defs><clipPath id="comparison-mask"><rect id="finish-mask" width="1080" height="720"/></clipPath>
+<pattern id="laid" width="1536" height="1024" patternUnits="userSpaceOnUse"><image id="floor-photo" width="1536" height="512" y="512" preserveAspectRatio="none"/></pattern></defs>
+<image id="bare-room" width="1080" height="720"/>
+<image id="furniture" href="media/loft/room.webp" width="1080" height="720"/>
+<g clip-path="url(#comparison-mask)" id="finish"></g>
+<g id="divider" class="divider" display="none" aria-hidden="true"><line x1="0" x2="0" y1="365" y2="720"/><circle cx="0" cy="559" r="26"/><path d="M-6 550l-9 9 9 9 M6 550l9 9-9 9"/></g>
+</svg><div id="three-panel" class="three-panel" hidden><div id="three-host" class="three-host"></div><div class="three-buttons" role="group" aria-label="3D view"><button class="toggle" type="button" id="three-left" aria-label="Rotate left">←</button><button class="toggle" type="button" id="three-right" aria-label="Rotate right">→</button><button class="toggle" type="button" id="three-near" aria-label="Zoom in">＋</button><button class="toggle" type="button" id="three-far" aria-label="Zoom out">−</button><button class="toggle" type="button" id="three-close">Floor close-up</button><button class="toggle" type="button" id="three-reset">Reset view</button></div><p id="three-scale" class="fine"></p></div></div>
+<div class="room-viewbar"><button class="toggle" type="button" id="three-toggle" aria-pressed="false" aria-controls="three-panel" hidden>Open 3D</button><button type="button" class="toggle" id="furn-toggle" aria-pressed="true">With furniture</button><button type="button" class="toggle" id="split-toggle" aria-pressed="false">Before / after</button><p class="fine" id="three-status" role="status"></p></div>
+<div class="labels"><strong>Subfloor</strong><strong id="stage-cover">Flooring</strong></div>
+<div class="slider"><input id="split" type="range" min="0" max="100" step="1" value="100" aria-label="Flooring coverage"><p id="split-note" class="fine"></p></div>
+<div class="senses"><div><strong id="feel"></strong><p id="timbre" class="fine"></p></div>
+<button type="button" id="steps" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg><span id="sound-label">Listen to footsteps</span></button>
+<p class="fine hint">Simulated sound. The actual feel depends on the underlay, installation and floor temperature.</p></div>
+</section>
+<section class="controls" aria-label="Room settings"><h2>Choose a floor</h2><div id="swatches" class="swatches" role="group" aria-label="Room flooring"></div>
+
+<div class="quote" aria-live="polite"><span id="chosen"></span><strong id="price"></strong></div><a id="quote-link" class="cta" href="?product=2">Estimate this floor</a>
+<a id="composition-link" class="composition-link" href="#composition">Explore the flooring layers ↓</a><p class="fine">Illustrative prices and visuals. Check the colour and texture against a real sample.</p></section>
+</div>
+<section id="composition" class="section" aria-labelledby="layers-title"><h2 id="layers-title">How the flooring is made</h2><p id="construction-label" class="fine"></p><div id="construction" class="construction"><div class="construction-grid"><div><div class="layer-heading"><span id="focus-layer" role="status"></span><button type="button" id="magnify">Enlarge ↗</button></div><svg id="cutaway" class="cutaway" viewBox="0 0 360 218" aria-hidden="true"></svg><div class="peel-bar"><button type="button" id="peel">Remove the top layer</button><button type="button" id="undo">Restore layer</button></div><div class="slider"><label for="layer-gap">Separate layers</label><input id="layer-gap" type="range" min="0" max="100" step="1" value="60" aria-describedby="scale-note"><div class="range-ends" aria-hidden="true"><span>Assembled</span><span>Separated</span></div></div></div><ol id="layers" class="layer-list" aria-label="Flooring construction, top to bottom"></ol></div><p id="scale-note" class="fine">Select a layer to remove everything above it. Thickness and textures are illustrative.</p></div><p id="install" class="fine"></p>
+<details><summary>What to check for indoor air and environmental impact</summary><div id="docs" class="docs-grid"></div><a id="technical-source" target="_blank" rel="noopener noreferrer">Construction reference</a><a href="https://green-forum.ec.europa.eu/green-business/eu-ecolabel/product-groups-and-criteria/coverings_en" target="_blank" rel="noopener noreferrer">EU Ecolabel criteria</a></details></section>
+</main>
+<dialog id="enlarge" aria-labelledby="zoom-name"><form method="dialog" class="macro-heading"><h2 id="zoom-name"></h2><button aria-label="Close">×</button></form>
+<div id="macro"></div><div class="slider"><label for="zoom">Zoom</label><strong id="zoom-value"></strong><input type="range" min="1" max="3" step="0.5" id="zoom"></div><p id="zoom-detail"></p><p class="fine">Texture example. Not to scale.</p></dialog>
+<script type="importmap">{"imports":{"three":"./room3d/vendor/three.module.min.js"}}</script>
+<script type="module">
+const designs=[
+ [2,'Nordic oak','laminate','board','#c99f77',1790],[5,'Honey oak','laminate','board','#af7849',1990],[8,'Light ash','laminate','board','#d9c7a8',1690],[9,'Smoked walnut','laminate','board','#755142',2390],[10,'Sand oak herringbone','spc','zig','#d9aa77',2890],[11,'Grey microcement','spc','cement','#a19e95',2690],[3,'Graphite stone','tile','tile','#555557',2190],[6,'Light travertine','tile','tile','#d9bf9f',2590],[12,'Ivory terrazzo','tile','terrazzo','#e4d6bb',2990],[13,'Matt terracotta','tile','tile','#b76848',2290]
+].map(([id,name,kind,pattern,color,price])=>({id,name,kind,pattern,color,price}));
+const raw={id:0,name:'Bare subfloor',kind:'raw',pattern:'raw',color:'#a9a197'};
+const filters={
+ laminate:{label:'Laminate',source:'https://www.egger.com/en/flooring/product-structures?lci=bmM9ZXVzMyAg',layers:[['Wear layer','#dec39a','Takes the wear from foot traffic.'],['Decorative paper','#b5845d','Provides the pattern and colour.'],['HDF core board','#927151','Dense wood-fibre core.'],['Backing layer','#c5a17e','Helps stabilise the plank.']],verify:'Look for formaldehyde and VOC emissions reports if low emissions are claimed. For wood, also check sourcing certification.',install:'Underlay is usually sold separately if needed. Check the instructions for the specific product.'},
+ spc:{label:'Rigid vinyl flooring (SPC)',source:'https://professionals.tarkett.com/en_EU/collection-C002950-tarkett-living-30-55',layers:[['Clear wear layer','#e3c9a0','Protects the printed design from wear.'],['Decorative film','#b78660','Recreates wood or concrete.'],['Rigid SPC core','#777874','Polymer base with mineral filler.'],['Acoustic backing','#9e9c85','Not included on every product.']],verify:'Check materials, VOC emissions and documentation for any backing or adhesive used.',install:'Integrated underlay and installation options vary by product.'},
+ tile:{label:'Ceramic and porcelain tile',source:'https://www.tile-assn.com/store/viewproduct.aspx?id=5856153',layers:[['Tile surface','#d8b287','Texture and colour. Glazed tiles may have a glaze here.'],['Fired tile body','#af785d','Mineral ceramic base.']],verify:'Check the material and tile declaration, plus the adhesive and grout documents separately. Tile type alone does not establish a lower environmental impact.',install:'Adhesive, grout and screed are part of the installed floor, not the tile.'},
+ raw:{label:'Bare subfloor',layers:[],verify:'Check subfloor composition and moisture before choosing an installation system.',install:'This is a representative mineral subfloor, not an assessment of an actual floor.'}
+};
+const xBy=id=>designs.find(p=>p.id===id);
+const $=id=>document.getElementById(id);
+const amount=n=>new Intl.NumberFormat('en-GB').format(n);
+const query=new URLSearchParams(location.search),chosenParam=Number(query.get('product'));
+let current=query.has('product')&&(chosenParam===0||xBy(chosenParam))?chosenParam:2, split=100, furnished=true;
+import {slot,patch,atlas,photo,project} from './room3d/surfaces.js';
+
+const leftEdge='0,680 20,678 21,668 38,665 39,660 59,659 58,652 82,648 83,610 285,548 286,554 331,551 337,546 359,545 361,539 383,539 383,534 406,533 406,529 421,529 421,525';
+const fullEdge='438,522 450,530 470,535 497,537 497,543 514,543 514,538 597,538 597,581 619,586 656,588 695,586 728,581 729,537 832,537 832,578 852,583 896,585 938,583 958,579 958,537 1041,537 1042,543 1062,543 1063,536 1087,534 1106,528 1114,520 1174,521 1183,537 1220,541 1264,539 1274,521 1304,522 1329,528 1331,555 1338,555 1339,530 1413,549 1415,554 1423,554 1424,552 1519,575 1520,598 1530,598 1531,578 1536,580';
+const G=window.FloorGuide;
+const finishes={2:'oak',5:'honey',8:'ash',9:'walnut',10:'herringbone',11:'cement',3:'graphite',6:'travertine',12:'terrazzo',13:'terracotta'};
+G.start(designs.map(p=>({...p,unavailable:p.id===13,image:'media/floor-'+finishes[p.id]+'.webp'})),(action,id)=>{
+ if(!['scene','composition'].includes(action))return false;
+ if(action==='scene'&&split===0)split=100;
+ if(current!==id||action==='scene')select(id);
+ const dest=action==='composition'?'composition':'scene-top';
+ history.replaceState(null,'',G.room(id,G.size,'#'+dest));
+ $(dest).scrollIntoView({block:'start'});return true
+});
+document.querySelector('.guide-menu').onclick=G.menu;
+document.querySelector('.room-find').onclick=()=>G.finder();
+let revision=0;
+async function drawPhoto(){
+ const p=xBy(current),pic=photo(furnished),key=++revision;
+ if(!p){$('finish').replaceChildren();return}
+ const edge=leftEdge+' '+(furnished?fullEdge:'448,516 1305,516 1536,577')+' 1536,1024 0,1024';
+ $('finish').innerHTML='<polygon transform="scale(.703125)" points="'+edge+'" fill="'+p.color+'"/>';
+ try{
+  await Promise.all([atlas.decode(),pic.decode()]);
+  if(key!==revision)return;
+  $('floor-photo').setAttribute('href',project(p,pic));
+  $('finish').firstElementChild.setAttribute('fill','url(#laid)');
+ }catch{
+  if(key===revision)$('three-status').textContent='Approximate colour shown. The texture couldn’t load.';
+ }
+}
+
+const materialInfo={
+ laminate:['Usually feels warmer underfoot than tile','A clear, slightly hollow tap'],
+ spc:['May feel warmer underfoot than tile','A short, muted tap'],
+ tile:['Often cool underfoot without heating','A crisp step with a short echo'],
+ raw:['Mineral subfloors can feel cool','A dull, firm step']
+};
+let audio,source;
+function silence(){
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+ $('sound-label').textContent='Listen to footsteps';
+ $('steps').setAttribute('aria-pressed','false');
+}
+function sensation(p){
+ silence();
+ const [feel,note]=materialInfo[p.kind];
+ $('feel').textContent=feel;
+ $('timbre').textContent=note;
+}
+// Three heel-to-toe contacts, shaped noise, damped resonances and early room reflections.
+// Synthesised on demand. No audio file, permissions, microphone or analytics.
+$('steps').onclick=async()=>{
+ if(source){silence();return}
+ const kind=(xBy(current)||raw).kind;
+ try{
+  audio ||= new AudioContext();
+  await audio.resume();
+  if(source||(xBy(current)||raw).kind!==kind)return;
+  const [bass,pitch,ring,decay,noise]={
+   tile:[155,1170,2860,.055,.21],laminate:[196,490,1520,.048,.155],
+   spc:[137,340,820,.026,.105],raw:[116,610,1820,.032,.18]
+  }[kind];
+  const hz=audio.sampleRate,buf=audio.createBuffer(1,Math.ceil(hz*1.95),hz),data=buf.getChannelData(0);
+  for(const [j,at] of [.045,.632,1.255].entries()){
+   for(const toe of [false,true]){
+    const offset=Math.round((at+(toe?.112:0))*hz),f=(toe?.81:1)*(1+j*.018);
+    let low=0;
+    for(let i=0;i<.33*hz;i++){
+     const t=i/hz,x=Math.PI*2*t*f,env=Math.min(1,t/.002),r=Math.random()*2-1;
+     low=.83*low+.17*r;
+     const body=.25*Math.sin(x*bass)*Math.exp(-t/.037)+.115*Math.sin(x*pitch)*Math.exp(-t/decay)+noise*.47*Math.sin(x*ring)*Math.exp(-t/(decay*.55));
+     const grit=(noise*r+low*.37)*Math.exp(-t/(toe?.044:.02));
+     const v=env*(toe?.42:1)*(j===1?.92:1)*(body+grit);
+     data[offset+i]+=v;
+     for(const [lag,gain] of [[.021,.12],[.037,.08],[.071,.045],[.113,.025]])data[offset+i+Math.round(lag*hz)]+=gain*v;
+    }
+   }
+  }
+  source=audio.createBufferSource();source.buffer=buf;source.connect(audio.destination);
+  source.onended=()=>{source?.disconnect();source=null;silence()};source.start();
+  $('sound-label').textContent='Stop';$('steps').setAttribute('aria-pressed','true');
+ }catch{silence();$('sound-label').textContent='Sound unavailable'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
+
+let activeLayer=0, layerGap=60,removed=0;
+const layersOf=()=>filters[(xBy(current)||raw).kind].layers;
+const types=()=>xBy(current).kind==='tile'?[slot(current),12]:[slot(current),slot(current),...(xBy(current).kind==='spc'?[11,13]:[10,15])];
+const chips=new Map();
+function material(i){
+ if(!atlas.naturalWidth)return '';
+ if(!chips.has(i))chips.set(i,patch(i).toDataURL('image/jpeg',.92));
+ return chips.get(i);
+}
+const sheen='<linearGradient id="sheen" x2="1" y2=".3"><stop stop-color="#fff" stop-opacity=".48"/><stop offset=".23" stop-color="#fff" stop-opacity=".04"/><stop offset=".49" stop-color="#fff" stop-opacity=".12"/><stop offset=".52" stop-color="#fff" stop-opacity=".72"/><stop offset=".69" stop-color="#e2ecec" stop-opacity=".1"/><stop offset="1" stop-color="#bdd1d5" stop-opacity=".54"/></linearGradient>';
+function drawLayers(){
+ const layers=layersOf(),n=layers.length;
+ if(!n)return;
+ const spread=layerGap/100,images=types(),tile=n===2;
+ const thickness=tile?[5,23]:[3,4,16,5],space=(tile?80:39)*spread;
+ const total=thickness.slice(removed).reduce((a,b)=>a+b)+(n-1-removed)*space;
+ let y=(218-total-48)/2+48;
+ const parts=[];
+ $('layer-gap').disabled=removed===n-1;
+ $('layer-gap').setAttribute('aria-valuetext',layerGap+'% separation');
+ for(let i=removed;i<n;i++){
+  const h=thickness[i],url=material(images[i]),face=layers[i][1],glass=!tile&&i===0,active=i===activeLayer;
+  const rect=(width,height,style)=>'<rect width="'+width+'" height="'+height+'" '+style+'/>';
+  const plate=(w,h)=>rect(w,h,'fill="'+face+'"')+(url?'<image href="'+url+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid slice"/>':'');
+  const tag=tile?74+i*76:27+i*54;
+  parts.push(`<g data-layer="${i}" class="sheet ${active?'is-active':''}">
+    <g transform="translate(52 ${y}) skewX(-55)">
+     ${rect(211,48,'y="-48" fill="#261505" opacity=".21" transform="translate(7 5)" filter="url(#shadow)"')}
+     <g transform="translate(0 -48)">
+      ${plate(211,48)}
+      ${rect(211,48,glass?'fill="url(#sheen)"':'fill="url(#lightfall)"')}
+     </g>
+    </g>
+    <g transform="translate(52 ${y})">${plate(211,h)}${rect(211,h,glass?'fill="#eaf7fa" opacity=".75"':'fill="#2c1b09" opacity=".26"')}</g>
+    <g transform="translate(263 ${y}) skewY(-35)">${plate(68.55,h)}${rect(68.55,h,'fill="#110b0a" opacity=".45"')}</g>
+    <path d="M52 ${y}h211l68.55 -48" fill="none" stroke="#fff" stroke-opacity=".66" stroke-width=".75"/>
+    ${active?'<path d="M52 '+y+'h211" stroke="#bf351f" stroke-width="1.7"/>':''}
+    <path d="M30 ${tag}L49 ${y+h/2}" stroke="${active?'#ab2b1d':'#8c7764'}" fill="none" stroke-width=".9"/>
+    <circle cx="19" cy="${tag}" r="11" fill="${active?'#b32c1c':'#594739'}"/><text x="19" y="${tag+4}" text-anchor="middle">${i+1}</text>
+   </g>`);
+  y+=h+space;
+ }
+ $('cutaway').innerHTML='<defs>'+sheen+'<linearGradient id="lightfall" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".31"/><stop offset="1" stop-color="#291307" stop-opacity=".13"/></linearGradient><filter id="shadow" x="-25%" y="-55%" width="150%" height="220%"><feGaussianBlur stdDeviation="3"/></filter></defs>'+parts.reverse().join('');
+ for(const b of $('layers').querySelectorAll('button')){
+  const i=+b.dataset.layer;
+  b.setAttribute('aria-pressed',String(i===activeLayer));
+  b.classList.toggle('peeled',i<removed);
+  b.querySelector('.layer-state').textContent=i<removed?'Removed · restore':i===activeLayer?layers[i][2]:'';
+ }
+ $('peel').textContent=removed===n-1?'Restore all layers':'Remove the top layer';
+ $('undo').disabled=!removed;
+ $('focus-layer').textContent=(activeLayer+1)+' / '+n+'  ·  '+layers[activeLayer][0];
+ $('peel').setAttribute('aria-label',removed===n-1?'Restore all layers':'Remove the top layer: '+layers[removed][0]);
+}
+function focusLayer(i){
+ const top=$('cutaway').querySelector('.sheet.is-active');
+ const lift=i>removed&&top&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ activeLayer=i;removed=i;drawLayers();
+ if(lift){
+  top.removeAttribute('data-layer');top.setAttribute('class','sheet lift');
+  $('cutaway').append(top);setTimeout(()=>top.remove(),355);
+ }
+}
+$('cutaway').onclick=e=>{const el=e.target.closest('[data-layer]');if(el)focusLayer(+el.dataset.layer)};
+$('peel').onclick=()=>focusLayer((removed+1)%layersOf().length);
+$('undo').onclick=()=>focusLayer(Math.max(0,removed-1));
+$('layer-gap').oninput=e=>{layerGap=Number(e.target.value);drawLayers()};
+$('magnify').onclick=()=>{
+ $('zoom-name').textContent=layersOf()[activeLayer][0];
+ $('zoom-detail').textContent=layersOf()[activeLayer][2];
+ $('macro').style.backgroundImage=(!activeLayer&&layersOf().length===4?'linear-gradient(125deg,#dcecf18a,transparent 35%,#ffffffb0 44%,transparent 55%),':'')+'url("'+material(types()[activeLayer])+'")';
+ $('zoom').value=1;$('zoom').oninput();$('enlarge').showModal();
+};
+$('zoom').oninput=()=>{$('macro').style.backgroundSize=(100*+$('zoom').value)+'%';$('zoom-value').textContent=Number($('zoom').value).toLocaleString('ru')+'×'};
+$('enlarge').onclick=e=>{if(e.target===$('enlarge'))$('enlarge').close()};
+
+const buttons=$('swatches');
+[raw,...designs].forEach(p=>{const b=document.createElement('button');b.type='button';b.className='swatch';b.dataset.id=p.id;b.setAttribute('aria-pressed','false');const sw=document.createElement('i');sw.style.backgroundColor=p.color;
+ const idx=p.id?slot(p.id):5;
+ sw.style.backgroundImage='url(media/loft/samples.webp)';
+ sw.style.backgroundPosition=((idx%4*102.5+1.25)/3.1)+'% '+((Math.floor(idx/4)*102.5+1.25)/3.1)+'%';sw.setAttribute('aria-hidden','true');b.append(sw,document.createTextNode(p.name));b.addEventListener('click',()=>select(p.id));buttons.append(b);});
+function emitRoomFloor(){
+ const p=xBy(current)||raw;
+ document.dispatchEvent(new CustomEvent('commerce-floor',{detail:{id:current,split,furnished,color:p.color,pattern:p.pattern}}));
+}
+document.addEventListener('commerce-floor-request',emitRoomFloor);
+function updateSplit(){
+ emitRoomFloor();
+ const cut=1080*(1-(current===0?0:split)/100);
+ $('finish-mask').setAttribute('x',cut);$('finish-mask').setAttribute('width',1080-cut);
+ $('divider').setAttribute('display',current&&split>0&&split<100?'inline':'none');$('divider').setAttribute('transform','translate('+cut+' 0)');
+ $('split').disabled=current===0;$('split').value=current?split:0;
+ $('split').setAttribute('aria-valuetext',current?split+'% covered':'Bare subfloor');
+ $('split-note').textContent=!current||split===0?'The bare subfloor is visible.':split===100?'The whole floor is covered.':split+'% covered on the right. Bare subfloor on the left.';
+ $('split-toggle').setAttribute('aria-pressed',String(Boolean(current&&split>0&&split<100)));$('split-toggle').disabled=current===0;
+ $('picture-title').textContent='Virtual living room: '+(current?(split?(xBy(current).name+(split<100?', to the right of the divider':'')):'bare subfloor'):'bare subfloor')+(furnished?', with furniture':', without furniture');
+}
+function showConstruction(f){
+ const shown=f.layers.length>0;
+ $('construction').hidden=!shown;$('composition-link').hidden=!shown;
+ $('layers').replaceChildren();$('cutaway').replaceChildren();
+ if(!shown)return;
+ f.layers.forEach(([name,col,desc],i)=>{
+  const li=document.createElement('li'),b=document.createElement('button'),sw=document.createElement('span'),number=document.createElement('strong');
+  li.className='layer';b.type='button';b.className='layer-choice';b.dataset.layer=i;
+  sw.className='layer-number';sw.setAttribute('aria-hidden','true');sw.style.setProperty('--tone',col);number.textContent=i+1;sw.append(number);
+  const info=document.createElement('span'),strong=document.createElement('strong'),detail=document.createElement('span');
+  info.className='layer-info';strong.textContent=name;detail.className='layer-state';detail.textContent=desc;info.append(strong,detail);b.append(sw,info);
+  li.append(b);$('layers').append(li);b.addEventListener('click',()=>focusLayer(i));
+ });
+ drawLayers(f);
+}
+function select(id){
+ current=id;const p=xBy(id)||raw,f=filters[p.kind];
+ if(id&&split===0)split=100;
+ $('scene').classList.remove('is-shifting');drawPhoto();sensation(p);
+ requestAnimationFrame(()=>$('scene').classList.add('is-shifting'));
+ for(const b of buttons.children)b.setAttribute('aria-pressed',String(+b.dataset.id===id));
+ $('chosen').textContent=p.name;$('price').textContent=id?amount(p.price)+' RUB / m²':'';
+ $('quote-link').hidden=!id;G.choose(id);
+ $('quote-link').href=G.shop(id,'#calculate');
+ $('room-catalog').href=G.shop(null,'#catalog');
+ document.querySelector('.room-cart').href=G.shop(null,'#cart');
+ const url=new URL(location.href);
+ if(url.searchParams.has('product')||id!==2){url.searchParams.set('product',id);history.replaceState(null,'',url)}
+ $('quote-link').textContent=(id===13?'Made to order · get an estimate':'Estimate this floor')+(G.size.area!=='20'||G.size.reserve!=='10'?' · '+G.size.area.replace('.',',')+' m² + '+G.size.reserve.replace('.',',')+'%':'');
+ $('stage-cover').textContent=id?p.name:'Bare subfloor';
+ $('construction-label').textContent=id?f.label+'. Example construction. Check the product data sheet for actual layers.':f.label+'. Check the subfloor condition before installation.';
+ removed=activeLayer=0;showConstruction(f);
+ const chip=buttons.querySelector('[aria-pressed=true]');
+ buttons.scrollLeft=chip.offsetLeft-buttons.offsetLeft-(buttons.clientWidth-chip.offsetWidth)/2;
+ $('install').textContent=f.install;
+ $('technical-source').hidden=!f.source;if(f.source)$('technical-source').href=f.source;
+ $('docs').innerHTML='<p><strong>For this material type.</strong> '+f.verify+'</p><p><strong>Indoor emissions and life-cycle impact are different.</strong> An emissions report describes indoor air; an EPD describes impacts over a product’s life cycle. An EPD does not prove that one floor is safer than another.</p><p><strong>These demo products are not verified.</strong> We make no green claims without product-specific evidence.</p>';
+ updateSplit();
+}
+$('split').addEventListener('input',e=>{split=+e.target.value;updateSplit();});
+$('split-toggle').addEventListener('click',()=>{split=split===50?100:50;updateSplit();});
+$('furn-toggle').addEventListener('click',()=>{furnished=!furnished;if(!furnished)$('bare-room').setAttribute('href','media/loft/empty.webp');drawPhoto();$('furniture').style.display=furnished?'':'none';$('furn-toggle').setAttribute('aria-pressed',String(furnished));$('furn-toggle').textContent=furnished?'With furniture':'Without furniture';updateSplit();});
+select(current);
+atlas.decode().then(()=>{if(current)drawLayers()}).catch(()=>{});
+</script><script type="module" src="./room3d/room-view-en.js?v=1"></script></body></html>
