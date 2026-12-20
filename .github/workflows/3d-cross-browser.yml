@@ -24,7 +24,7 @@ jobs:
     # Keep this image version aligned with the playwright npm package below.
     container:
       image: mcr.microsoft.com/playwright:v1.55.0-noble
-      options: --user 1001 --init --ipc=host
+      options: --init --ipc=host
     timeout-minutes: 12
     strategy:
       fail-fast: false
@@ -40,16 +40,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      # Match the Chromium job: this container needs Ubuntu's Python/OpenSSL pair.
+      - name: Install Python with working TLS in Playwright container
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 python3-venv python3-pip
+          python3 -m venv /tmp/ai-path-python
+          /tmp/ai-path-python/bin/python -c "import ssl; print('Python TLS:', ssl.OPENSSL_VERSION)"
+          echo "/tmp/ai-path-python/bin" >> "$GITHUB_PATH"
       - name: Install pinned browser test tools
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.55.0
-          python -m pip install --disable-pip-version-check pypdf==6.1.3
+          python3 -m pip install --disable-pip-version-check pypdf==6.1.3
+          python3 -c "import ssl, pypdf; assert pypdf.__version__ == '6.1.3'; print('pypdf and TLS OK')"
       - name: Check focused acceptance script syntax
         run: node --check scripts/verify-3d-cross-browser.mjs
       - name: Verify school UI and iframe protocol at three widths
+        env:
+          # Firefox refuses to start as root when HOME belongs to another UID.
+          HOME: /root
         run: |
           mkdir -p "artifacts/qa-3d-program-$BROWSER_ENGINE"
           xvfb-run -a -s '-screen 0 1600x1200x24' sh -c '

@@ -519,9 +519,14 @@ async function curriculumPresentation(page, width, id) {
   const routeBefore = new URL(page.url());
   await page.locator('nav.plan-nav a[href="#selected-curriculum"]').focus();
   await page.keyboard.press('Enter');
-  const routeAfter = new URL(page.url());
-  assert(routeAfter.search === routeBefore.search && routeAfter.hash === '#selected-curriculum', 'Curriculum navigation preserves the program URL and opens its section');
-  assert(await curriculum.evaluate(el => el.open && document.activeElement === el), 'Curriculum navigation opens and focuses its destination');
+  // Same-document navigation and its hashchange focus handler can land after the key event returns.
+  const expectedRoute = new URL(routeBefore);
+  expectedRoute.hash = '#selected-curriculum';
+  await page.waitForURL(expectedRoute.href, { timeout: 5000 });
+  await page.waitForFunction(() => {
+    const target = document.querySelector('#selected-curriculum');
+    return target?.open && document.activeElement === target;
+  }, null, { timeout: 5000 });
   assert(await page.locator('#selected-curriculum #selSteps li').count() > 0, 'Curriculum link leads to the complete selected step list');
   const clipped = await page.locator('#selSteps li').evaluateAll(steps => steps.flatMap(step => {
     const bounds = step.getBoundingClientRect();

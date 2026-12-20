@@ -17,7 +17,10 @@ const explanations = {
 };
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  const attributes = { antialias: true, alpha: true, powerPreference: 'low-power' };
+  const context = canvas.getContext('webgl2', attributes);
+  if (!context) throw new Error('WebGL 2 unavailable');
+  renderer = new THREE.WebGLRenderer({ canvas, context, ...attributes });
 } catch {
   status.textContent = 'WebGL недоступен. Планы курсов и пояснения доступны без 3D.';
 }
