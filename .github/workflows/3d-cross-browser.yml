@@ -56,6 +56,9 @@ jobs:
       - name: Check focused acceptance script syntax
         run: node --check scripts/verify-3d-cross-browser.mjs
       - name: Verify school UI and iframe protocol at three widths
+        env:
+          # Firefox refuses to start as root when HOME belongs to another UID.
+          HOME: /root
         run: |
           mkdir -p "artifacts/qa-3d-program-$BROWSER_ENGINE"
           xvfb-run -a -s '-screen 0 1600x1200x24' sh -c '
